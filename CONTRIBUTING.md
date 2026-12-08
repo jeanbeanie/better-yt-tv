@@ -22,6 +22,8 @@ pnpm --filter server build
 pnpm --filter server test
 ```
 
+Formatting uses Prettier. Run `pnpm format` to format the repo and `pnpm format:check` to check it without writing files. Run both from the repo root.
+
 See the "Scripts" table in the README for the full list.
 
 ## Releasing

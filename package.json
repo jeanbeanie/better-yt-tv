@@ -6,6 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "test:scripts": "vitest run --dir scripts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "dev": "concurrently -n server,client -c blue,green \"pnpm --filter server dev\" \"pnpm --filter client dev\"",
     "build": "pnpm --filter client build && pnpm --filter server build",
     "start": "pnpm --filter server start",
@@ -26,6 +28,7 @@
   "devDependencies": {
     "concurrently": "^9.2.1",
     "dotenv-cli": "^11.0.0",
+    "prettier": "3.10.2",
     "vitest": "^4.1.9"
   }
 }
