@@ -35,6 +35,7 @@
     "@types/pg": "^8.20.0",
     "@types/supertest": "^7.2.0",
     "eslint": "^10.3.0",
+    "eslint-config-prettier": "^10.2.0",
     "globals": "^17.6.0",
     "supertest": "^7.2.2",
     "tsx": "^4.22.0",

@@ -1,6 +1,7 @@
 import js from '@eslint/js'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
+import eslintConfigPrettier from 'eslint-config-prettier/flat'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
@@ -30,5 +31,12 @@ export default defineConfig([
         { checksVoidReturn: { arguments: false } },
       ],
     },
+  },
+  // must come after the configs above to turn off formatting rules
+  eslintConfigPrettier,
+  // turns the rule back on, eslint-config-prettier disables it
+  {
+    files: ['**/*.ts'],
+    rules: { 'no-unexpected-multiline': 'error' },
   },
 ])
