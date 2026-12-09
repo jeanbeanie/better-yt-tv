@@ -128,7 +128,9 @@ describe("ListsGrid", () => {
 
       renderGrid();
 
-      expect(await screen.findByText("Your session expired. Redirecting to sign in...")).toBeInTheDocument();
+      expect(
+        await screen.findByText("Your session expired. Redirecting to sign in..."),
+      ).toBeInTheDocument();
       expect(redirectToLoginOrHome).toHaveBeenCalledTimes(1);
     });
 
@@ -136,7 +138,10 @@ describe("ListsGrid", () => {
       renderGrid();
 
       expect(await screen.findByText(/You don't have any lists yet\./)).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Create one" })).toHaveAttribute("href", "/settings/lists");
+      expect(screen.getByRole("link", { name: "Create one" })).toHaveAttribute(
+        "href",
+        "/settings/lists",
+      );
       expect(screen.queryByRole("link", { name: "View all lists" })).not.toBeInTheDocument();
       expect(screen.queryByRole("list")).not.toBeInTheDocument();
     });
@@ -157,8 +162,14 @@ describe("ListsGrid", () => {
       const card = screen.getByRole("listitem");
       expect(within(card).getByText("2 unwatched")).toBeInTheDocument();
       expect(within(card).getByText("Up next: Next title")).toBeInTheDocument();
-      expect(card.querySelector(".list-card-thumb img")).toHaveAttribute("src", "https://img/next.jpg");
-      expect(card.querySelector("a.list-card-thumb-play")).toHaveAttribute("href", "/lists?listId=l1");
+      expect(card.querySelector(".list-card-thumb img")).toHaveAttribute(
+        "src",
+        "https://img/next.jpg",
+      );
+      expect(card.querySelector("a.list-card-thumb-play")).toHaveAttribute(
+        "href",
+        "/lists?listId=l1",
+      );
       expect(within(card).getByRole("link", { name: "Space nerd" })).toHaveAttribute(
         "href",
         "/lists?listId=l1",
@@ -175,7 +186,10 @@ describe("ListsGrid", () => {
       const card = screen.getByRole("listitem");
       expect(within(card).getByText("1 unwatched")).toBeInTheDocument();
       expect(within(card).getByText("Continue watching: Saved title")).toBeInTheDocument();
-      expect(card.querySelector(".list-card-thumb img")).toHaveAttribute("src", "https://img/saved.jpg");
+      expect(card.querySelector(".list-card-thumb img")).toHaveAttribute(
+        "src",
+        "https://img/saved.jpg",
+      );
       expect(within(card).getByRole("link", { name: "Watch Dev talk" })).toHaveAttribute(
         "href",
         "/lists?listId=l2",
@@ -188,7 +202,10 @@ describe("ListsGrid", () => {
       const card = screen.getByRole("listitem");
       expect(within(card).getByText("All caught up")).toBeInTheDocument();
       expect(within(card).getByText("Up next: Next title")).toBeInTheDocument();
-      expect(card.querySelector(".list-card-thumb img")).toHaveAttribute("src", "https://img/next.jpg");
+      expect(card.querySelector(".list-card-thumb img")).toHaveAttribute(
+        "src",
+        "https://img/next.jpg",
+      );
       expect(within(card).getByRole("link", { name: "Watch Quick learning" })).toHaveAttribute(
         "href",
         "/lists?listId=l3",
@@ -222,7 +239,10 @@ describe("ListsGrid", () => {
         "href",
         "/settings/lists/l5",
       );
-      expect(within(card).getByRole("link", { name: "Empty" })).toHaveAttribute("href", "/lists?listId=l5");
+      expect(within(card).getByRole("link", { name: "Empty" })).toHaveAttribute(
+        "href",
+        "/lists?listId=l5",
+      );
       expect(within(card).getByText("0 channels")).toBeInTheDocument();
     });
   });
@@ -285,7 +305,14 @@ describe("ListsGrid", () => {
     it("renders lists in the order received", async () => {
       const zed = { ...UNWATCHED_NEXT, id: "z1", name: "Zed", unwatchedCount: 1 };
       const mid = { ...UNWATCHED_NEXT, id: "m1", name: "Mid", unwatchedCount: 5 };
-      const abe = { ...NO_VIDEOS, id: "a1", name: "Abe", videoCount: 2, unwatchedCount: 0, featuredVideo: NEXT_VIDEO };
+      const abe = {
+        ...NO_VIDEOS,
+        id: "a1",
+        name: "Abe",
+        videoCount: 2,
+        unwatchedCount: 0,
+        featuredVideo: NEXT_VIDEO,
+      };
 
       await renderWithLists([zed, mid, abe]);
 
@@ -352,11 +379,7 @@ describe("ListsGrid", () => {
 
   describe("accessibility", () => {
     it("labels every watch and edit link with the list name and keeps thumbnails hidden", async () => {
-      const { container } = await renderWithLists([
-        UNWATCHED_NEXT,
-        UNWATCHED_RESUME,
-        NO_VIDEOS,
-      ]);
+      const { container } = await renderWithLists([UNWATCHED_NEXT, UNWATCHED_RESUME, NO_VIDEOS]);
 
       const watchLinks = screen.getAllByRole("link", { name: /^Watch / });
       const editLinks = screen.getAllByRole("link", { name: /^Edit list / });

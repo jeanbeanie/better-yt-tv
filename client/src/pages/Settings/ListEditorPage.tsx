@@ -265,12 +265,8 @@ export default function ListEditorPage() {
               {deleting ? "Deleting..." : "Delete list"}
             </Button>
 
-            {saveError && (
-              <ErrorText style={{ margin: "0.5rem 0 0" }}>{saveError}</ErrorText>
-            )}
-            {deleteError && (
-              <ErrorText style={{ margin: "0.5rem 0 0" }}>{deleteError}</ErrorText>
-            )}
+            {saveError && <ErrorText style={{ margin: "0.5rem 0 0" }}>{saveError}</ErrorText>}
+            {deleteError && <ErrorText style={{ margin: "0.5rem 0 0" }}>{deleteError}</ErrorText>}
           </div>
 
           <section style={{ margin: "1rem 0" }}>
@@ -278,10 +274,7 @@ export default function ListEditorPage() {
             {selectedChannels.length === 0 && <p>No channels selected yet.</p>}
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {selectedChannels.map((channel) => (
-                <Row
-                  key={channel.channelId}
-                  style={{ gap: "2rem", padding: "0.5rem 0" }}
-                >
+                <Row key={channel.channelId} style={{ gap: "2rem", padding: "0.5rem 0" }}>
                   <Thumbnail
                     src={channel.thumbUrl}
                     alt={channel.title}
@@ -311,7 +304,8 @@ export default function ListEditorPage() {
             {noSyncedChannels ? (
               <InfoBanner>
                 No synced channels yet: <strong>Sync Subscriptions</strong> on the{" "}
-                <GuardedLink to="/settings/channels">Channels Settings page</GuardedLink> to get started.
+                <GuardedLink to="/settings/channels">Channels Settings page</GuardedLink> to get
+                started.
               </InfoBanner>
             ) : (
               <TextField
@@ -336,10 +330,7 @@ export default function ListEditorPage() {
             )}
             <ul style={{ listStyle: "none", padding: 0, margin: "0.5rem 0 0" }}>
               {visibleSearchResults.map((channel) => (
-                <Row
-                  key={channel.channelId}
-                  style={{ gap: "2rem", padding: "0.5rem 0" }}
-                >
+                <Row key={channel.channelId} style={{ gap: "2rem", padding: "0.5rem 0" }}>
                   <Thumbnail
                     src={channel.thumbUrl}
                     alt={channel.title}
@@ -387,7 +378,9 @@ export default function ListEditorPage() {
             </Button>
             {saveMessage && <span style={{ marginLeft: "0.75rem" }}>{saveMessage}</span>}
             {saveError && (
-              <ErrorText announce={false} style={{ margin: "0.5rem 0 0" }}>{saveError}</ErrorText>
+              <ErrorText announce={false} style={{ margin: "0.5rem 0 0" }}>
+                {saveError}
+              </ErrorText>
             )}
           </div>
         </>

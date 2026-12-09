@@ -12,7 +12,9 @@ async function mountMain(path: string) {
   // avoids getInitialTheme falling through to the unpolyfilled
   // window.matchMedia, same as App.test.tsx
   window.localStorage.setItem("betterYtTv.theme", "light");
-  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ user: null }), { status: 200 }));
+  const fetchMock = vi.fn(
+    async () => new Response(JSON.stringify({ user: null }), { status: 200 }),
+  );
   globalThis.fetch = fetchMock as unknown as typeof fetch;
   vi.resetModules();
   // dynamic so each reset module graph re-runs main.tsx side effects
@@ -27,15 +29,19 @@ describe("main entry", () => {
   });
 
   // cold import of the demo feed graph can exceed the default 5s
-  it("mounts the demo shell under the /demo basename with no network calls", { timeout: 15_000 }, async () => {
-    const fetchMock = await mountMain("/demo/all");
+  it(
+    "mounts the demo shell under the /demo basename with no network calls",
+    { timeout: 15_000 },
+    async () => {
+      const fetchMock = await mountMain("/demo/all");
 
-    await screen.findByRole("link", { name: "Exit demo" });
-    const nav = screen.getByRole("navigation");
-    expect(within(nav).getByRole("link", { name: "All" })).toHaveAttribute("href", "/demo/all");
-    expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/demo");
-    expect(fetchMock).toHaveBeenCalledTimes(0);
-  });
+      await screen.findByRole("link", { name: "Exit demo" });
+      const nav = screen.getByRole("navigation");
+      expect(within(nav).getByRole("link", { name: "All" })).toHaveAttribute("href", "/demo/all");
+      expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/demo");
+      expect(fetchMock).toHaveBeenCalledTimes(0);
+    },
+  );
 
   it("mounts the real app at the root basename outside demo", async () => {
     const fetchMock = await mountMain("/");

@@ -56,7 +56,9 @@ describe("HomePage", () => {
   it("shows the logged in view regardless of invite code availability", () => {
     vi.mocked(hasInviteCode).mockReturnValue(false);
 
-    renderHomePage({ user: { id: "1", email: "user@example.com", google_sub: "sub-1", is_admin: false } });
+    renderHomePage({
+      user: { id: "1", email: "user@example.com", google_sub: "sub-1", is_admin: false },
+    });
 
     expect(screen.getByText(/logged in as/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Watch all videos" })).toBeInTheDocument();
@@ -127,7 +129,12 @@ describe("HomePage", () => {
   });
 
   it("hides Try the demo when signed in with or without an invite code", () => {
-    const signedInUser = { id: "1", email: "user@example.com", google_sub: "sub-1", is_admin: false };
+    const signedInUser = {
+      id: "1",
+      email: "user@example.com",
+      google_sub: "sub-1",
+      is_admin: false,
+    };
 
     vi.mocked(hasInviteCode).mockReturnValue(false);
     const { unmount } = renderHomePage({ user: signedInUser });

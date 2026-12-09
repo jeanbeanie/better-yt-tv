@@ -28,8 +28,8 @@ function isApiErrorPayload(value: unknown): value is ApiErrorPayload {
   return typeof value === "object" && value !== null;
 }
 
-  //////////////////////////
- //  HELPER FUNCTIONS    //
+//////////////////////////
+//  HELPER FUNCTIONS    //
 //////////////////////////
 
 // try to extract something useful from error regardless of error shape
@@ -109,9 +109,8 @@ export function shouldRedirectToLogin(err: unknown): boolean {
   );
 }
 
-
-  ///////////////////////////////
- //          AUTH             //
+///////////////////////////////
+//          AUTH             //
 ///////////////////////////////
 
 export type User = {
@@ -123,20 +122,12 @@ export type User = {
 
 // get current user profile details
 export async function getWhoAmI() {
-  return apiFetch<{ user: User | null }>(
-    "/api/auth/whoami",
-    { method: "GET" },
-    "whoami failed",
-  );
+  return apiFetch<{ user: User | null }>("/api/auth/whoami", { method: "GET" }, "whoami failed");
 }
 
 // LOG OUT user with POST request
 export async function logout() {
-  return apiFetch<{ ok: boolean }>(
-    "/api/auth/logout",
-    { method: "POST" },
-    "logout failed",
-  );
+  return apiFetch<{ ok: boolean }>("/api/auth/logout", { method: "POST" }, "logout failed");
 }
 
 export async function deleteAccount() {
@@ -147,14 +138,17 @@ export async function deleteAccount() {
   );
 }
 
-
-  ///////////////////////////////
- //          YOUTUBE          //
+///////////////////////////////
+//          YOUTUBE          //
 ///////////////////////////////
 
 // Do a one-time sync from YouTube into the DB
 export async function syncSubscriptions(): Promise<{ ok: boolean; syncedCount: number }> {
-  return apiFetch<{ ok: boolean; syncedCount: number }>("/api/youtube/sync-subscriptions", { method: "POST" }, "sync subscriptions failed");
+  return apiFetch<{ ok: boolean; syncedCount: number }>(
+    "/api/youtube/sync-subscriptions",
+    { method: "POST" },
+    "sync subscriptions failed",
+  );
 }
 
 export type RefreshAllCacheResult = {
@@ -224,11 +218,9 @@ export async function refreshAllCache(
   }
 }
 
-
-  ///////////////////////////////
- //          FEED             //
 ///////////////////////////////
-
+//          FEED             //
+///////////////////////////////
 
 export type FeedItem = {
   video_id: string;
@@ -286,10 +278,9 @@ export async function markVideoUnwatched(videoId: string) {
   );
 }
 
-  ///////////////////////////////
- //          CHANNELS         //
 ///////////////////////////////
-
+//          CHANNELS         //
+///////////////////////////////
 
 export type Channel = {
   channelId: string;
@@ -304,12 +295,7 @@ export type Channel = {
 export async function getChannels() {
   return apiFetch<{
     channels: Channel[];
-  }>(
-    "/api/channels",
-    { method: "GET" },
-    "get channels failed",
-  );
-
+  }>("/api/channels", { method: "GET" }, "get channels failed");
 }
 
 // TODO move types into their own file
@@ -320,10 +306,7 @@ type ChannelPreferencePatch = {
 };
 
 // Update current user preferences for one channel
-export async function updateChannel(
-  channelId: string,
-  updates: ChannelPreferencePatch,
-) {
+export async function updateChannel(channelId: string, updates: ChannelPreferencePatch) {
   return apiFetch<{ ok?: boolean }>(
     `/api/channels/${channelId}`,
     {
@@ -356,8 +339,8 @@ export async function bulkUpdateChannels(updates: BulkChannelPreferencePatch) {
   );
 }
 
-  ///////////////////////////////
- //          LISTS            //
+///////////////////////////////
+//          LISTS            //
 ///////////////////////////////
 
 export type ListSummary = {
@@ -370,11 +353,7 @@ export type ListSummary = {
 
 // Fetch all lists for the current user, with a channel count for each
 export async function getLists() {
-  return apiFetch<{ lists: ListSummary[] }>(
-    "/api/lists",
-    { method: "GET" },
-    "get lists failed",
-  );
+  return apiFetch<{ lists: ListSummary[] }>("/api/lists", { method: "GET" }, "get lists failed");
 }
 
 export type ListChannel = {
@@ -488,8 +467,8 @@ export async function getListFeed(listId: string, params?: PaginationParams) {
   );
 }
 
-  ///////////////////////////////
- //          ADMIN            //
+///////////////////////////////
+//          ADMIN            //
 ///////////////////////////////
 
 export type QuotaBreakdownEntry = { callType: string; units: number };

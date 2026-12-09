@@ -18,18 +18,13 @@ describe("isDemoMode", () => {
     },
   );
 
-  it.each([
-    "/",
-    "/all",
-    "/demonstration",
-    "/demos",
-    "/demo-x",
-    "/settings/demo",
-    "/?next=/demo",
-  ])("is false at %s", (path) => {
-    setPath(path);
-    expect(isDemoMode()).toBe(false);
-  });
+  it.each(["/", "/all", "/demonstration", "/demos", "/demo-x", "/settings/demo", "/?next=/demo"])(
+    "is false at %s",
+    (path) => {
+      setPath(path);
+      expect(isDemoMode()).toBe(false);
+    },
+  );
 
   it("reads the URL on every call", () => {
     setPath("/");

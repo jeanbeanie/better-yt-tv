@@ -11,11 +11,8 @@ vi.mock("./quota.js", () => ({
 
 const { pool } = await import("../db/pool.js");
 const { recordQuotaUsage } = await import("./quota.js");
-const {
-  fetchRecentVideosForChannel,
-  getChannelCacheState,
-  markChannelCacheRefreshed,
-} = await import("./videos.js");
+const { fetchRecentVideosForChannel, getChannelCacheState, markChannelCacheRefreshed } =
+  await import("./videos.js");
 
 function mockChannelAndPlaylistFetch(
   opts: { channelStatus?: number; playlistStatus?: number } = {},
@@ -138,10 +135,12 @@ describe("getChannelCacheState", () => {
   });
 
   it("reports stale when cache_expires_at is in the past, but still returns the cached id", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [{ cache_expires_at: new Date(Date.now() - 1000), uploads_playlist_id: "UUold" }],
-      rowCount: 1,
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [{ cache_expires_at: new Date(Date.now() - 1000), uploads_playlist_id: "UUold" }],
+        rowCount: 1,
+      }),
+    );
 
     const result = await getChannelCacheState("chan1");
 
@@ -149,10 +148,12 @@ describe("getChannelCacheState", () => {
   });
 
   it("reports fresh when cache_expires_at is in the future", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [{ cache_expires_at: new Date(Date.now() + 60_000), uploads_playlist_id: "UUfresh" }],
-      rowCount: 1,
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [{ cache_expires_at: new Date(Date.now() + 60_000), uploads_playlist_id: "UUfresh" }],
+        rowCount: 1,
+      }),
+    );
 
     const result = await getChannelCacheState("chan1");
 

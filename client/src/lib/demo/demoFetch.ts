@@ -220,8 +220,16 @@ async function saveList({ params, body }: RouteContext): Promise<Response> {
 
 const routes: Route[] = [
   { method: "GET", pattern: compilePattern("/api/feed/all"), handle: getFeedAll },
-  { method: "POST", pattern: compilePattern("/api/feed/videos/:videoId/watch"), handle: markWatched },
-  { method: "POST", pattern: compilePattern("/api/feed/videos/:videoId/unwatch"), handle: markUnwatched },
+  {
+    method: "POST",
+    pattern: compilePattern("/api/feed/videos/:videoId/watch"),
+    handle: markWatched,
+  },
+  {
+    method: "POST",
+    pattern: compilePattern("/api/feed/videos/:videoId/unwatch"),
+    handle: markUnwatched,
+  },
   { method: "GET", pattern: compilePattern("/api/channels"), handle: getChannels },
   { method: "GET", pattern: compilePattern("/api/lists"), handle: getLists },
   // must stay above /api/lists/:listId, first match wins
@@ -231,7 +239,11 @@ const routes: Route[] = [
   { method: "POST", pattern: compilePattern("/api/lists"), handle: createList },
   { method: "DELETE", pattern: compilePattern("/api/lists/:listId"), handle: deleteList },
   { method: "PUT", pattern: compilePattern("/api/lists/:listId"), handle: saveList },
-  { method: "POST", pattern: compilePattern("/api/youtube/sync-subscriptions"), handle: syncSubscriptions },
+  {
+    method: "POST",
+    pattern: compilePattern("/api/youtube/sync-subscriptions"),
+    handle: syncSubscriptions,
+  },
   { method: "PATCH", pattern: compilePattern("/api/channels/bulk"), handle: patchChannelsBulk },
   // bulk routes must stay above this entry
   { method: "PATCH", pattern: compilePattern("/api/channels/:channelId"), handle: patchChannel },
@@ -249,8 +261,7 @@ function parseBody(body: BodyInit | null | undefined): unknown {
 
 // fail closed transport for demo mode, unknown routes 404
 export const demoFetch: typeof fetch = async (input, init) => {
-  const rawUrl =
-    typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const rawUrl = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   const url = new URL(rawUrl, window.location.origin);
   const method = (init?.method ?? "GET").toUpperCase();
   const body = parseBody(init?.body);

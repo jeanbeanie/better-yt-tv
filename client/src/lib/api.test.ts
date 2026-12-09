@@ -18,7 +18,9 @@ import { DEMO_SYNC_DELAY_MS, DEMO_REFRESH_DELAY_MS } from "./demo/latency";
 import { DEMO_CHANNELS, DEMO_LISTS } from "./demo/fixtures";
 
 function mockFetchOnce(body: string, status: number) {
-  globalThis.fetch = vi.fn().mockResolvedValue(new Response(body, { status })) as unknown as typeof fetch;
+  globalThis.fetch = vi
+    .fn()
+    .mockResolvedValue(new Response(body, { status })) as unknown as typeof fetch;
 }
 
 async function getFeedError() {
@@ -185,7 +187,9 @@ describe("refreshAllCache cooldown", () => {
 
   it("lets a manual call through even right after an auto call", async () => {
     // a fresh Response per call, since a Response body can only be read once
-    const fetchMock = vi.fn().mockImplementation(async () => new Response(resultBody, { status: 200 }));
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async () => new Response(resultBody, { status: 200 }));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     await refreshAllCache();
@@ -224,13 +228,20 @@ describe("syncSubscriptions request", () => {
   });
 
   it("sends a bare POST with credentials and returns the parsed body", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, syncedCount: 4 }), { status: 200 }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ ok: true, syncedCount: 4 }), { status: 200 }),
+      );
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     const result = await syncSubscriptions();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith("http://localhost:5179/api/youtube/sync-subscriptions", { method: "POST", credentials: "include" });
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:5179/api/youtube/sync-subscriptions", {
+      method: "POST",
+      credentials: "include",
+    });
     expect(result).toEqual({ ok: true, syncedCount: 4 });
   });
 
@@ -344,9 +355,7 @@ describe("getLoginUrl", () => {
   it("percent-encodes a saved code that needs it", () => {
     saveInviteCode("code with spaces");
 
-    expect(getLoginUrl()).toBe(
-      "http://localhost:5179/api/auth/login?invite=code%20with%20spaces",
-    );
+    expect(getLoginUrl()).toBe("http://localhost:5179/api/auth/login?invite=code%20with%20spaces");
   });
 });
 
@@ -446,21 +455,19 @@ describe("demo mode", () => {
     expect(demoFetchMock).toHaveBeenCalledTimes(0);
 
     window.history.pushState({}, "", "/");
-    const realFetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            ok: true,
-            refreshPaused: false,
-            refreshedChannels: 1,
-            skippedChannels: 0,
-            failedChannels: 0,
-            cachedVideos: 4,
-          }),
-          { status: 200 },
-        ),
-      );
+    const realFetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          refreshPaused: false,
+          refreshedChannels: 1,
+          skippedChannels: 0,
+          failedChannels: 0,
+          cachedVideos: 4,
+        }),
+        { status: 200 },
+      ),
+    );
     globalThis.fetch = realFetchMock as unknown as typeof fetch;
 
     await refreshAllCache();
@@ -478,7 +485,9 @@ describe("non-demo fetch", () => {
     window.history.pushState({}, "", "/");
     const fetchMock = vi
       .fn()
-      .mockResolvedValue(new Response(JSON.stringify({ items: [], hasMore: false }), { status: 200 }));
+      .mockResolvedValue(
+        new Response(JSON.stringify({ items: [], hasMore: false }), { status: 200 }),
+      );
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     await getAllFeed();

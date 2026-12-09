@@ -40,9 +40,7 @@ describe("getGoogleUserFromIdToken", () => {
       getPayload: () => ({ email: "user@example.com" }),
     });
 
-    await expect(getGoogleUserFromIdToken("fake.id.token")).rejects.toThrow(
-      "id_token missing sub",
-    );
+    await expect(getGoogleUserFromIdToken("fake.id.token")).rejects.toThrow("id_token missing sub");
   });
 
   it("throws when verifyIdToken returns no payload at all", async () => {
@@ -50,17 +48,13 @@ describe("getGoogleUserFromIdToken", () => {
       getPayload: () => undefined,
     });
 
-    await expect(getGoogleUserFromIdToken("fake.id.token")).rejects.toThrow(
-      "id_token missing sub",
-    );
+    await expect(getGoogleUserFromIdToken("fake.id.token")).rejects.toThrow("id_token missing sub");
   });
 
   it("propagates rejection when Google verification fails", async () => {
     verifyIdTokenMock.mockRejectedValue(new Error("Token used too late"));
 
-    await expect(getGoogleUserFromIdToken("fake.id.token")).rejects.toThrow(
-      "Token used too late",
-    );
+    await expect(getGoogleUserFromIdToken("fake.id.token")).rejects.toThrow("Token used too late");
   });
 });
 

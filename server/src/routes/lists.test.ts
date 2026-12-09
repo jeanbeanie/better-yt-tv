@@ -141,11 +141,22 @@ function videoId(n: number) {
   return `vid${String(n).padStart(8, "0")}`;
 }
 
-function listRow(id: string, name: string, createdAt: string | Date = DEFAULT_TIME, updatedAt: string | Date = DEFAULT_TIME) {
+function listRow(
+  id: string,
+  name: string,
+  createdAt: string | Date = DEFAULT_TIME,
+  updatedAt: string | Date = DEFAULT_TIME,
+) {
   return { id, name, created_at: createdAt, updated_at: updatedAt };
 }
 
-function feedRow(opts: { listId: string; channelId: string; n: number; watched?: boolean; channelTitle?: string }) {
+function feedRow(opts: {
+  listId: string;
+  channelId: string;
+  n: number;
+  watched?: boolean;
+  channelTitle?: string;
+}) {
   return {
     list_id: opts.listId,
     video_id: videoId(opts.n),
@@ -200,13 +211,23 @@ type ListSpec = {
 // list i+1 gets channel UC<i> with unwatched rows first, then watched rows
 function seedSummaryLists(specs: ListSpec[]) {
   const lists = specs.map((spec, i) =>
-    listRow(listUuid(i + 1), spec.name, spec.createdAt ?? DEFAULT_TIME, spec.updatedAt ?? DEFAULT_TIME),
+    listRow(
+      listUuid(i + 1),
+      spec.name,
+      spec.createdAt ?? DEFAULT_TIME,
+      spec.updatedAt ?? DEFAULT_TIME,
+    ),
   );
   const feedRows = specs.flatMap((spec, i) => {
     if ((spec.channels ?? 1) === 0) return [];
     const total = spec.unwatched + (spec.watched ?? 0);
     return Array.from({ length: total }, (_, k) =>
-      feedRow({ listId: listUuid(i + 1), channelId: `UC${i}`, n: i * 100 + k, watched: k >= spec.unwatched }),
+      feedRow({
+        listId: listUuid(i + 1),
+        channelId: `UC${i}`,
+        n: i * 100 + k,
+        watched: k >= spec.unwatched,
+      }),
     );
   });
   mockSummaryDb({ lists, feedRows });
@@ -309,8 +330,18 @@ describe("GET /api/lists/summary", () => {
     {
       title: "equal updated_at then newer created_at first",
       specs: [
-        { name: "older created", unwatched: 2, createdAt: "2024-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z" },
-        { name: "newer created", unwatched: 2, createdAt: "2024-06-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z" },
+        {
+          name: "older created",
+          unwatched: 2,
+          createdAt: "2024-01-01T00:00:00Z",
+          updatedAt: "2026-01-01T00:00:00Z",
+        },
+        {
+          name: "newer created",
+          unwatched: 2,
+          createdAt: "2024-06-01T00:00:00Z",
+          updatedAt: "2026-01-01T00:00:00Z",
+        },
       ],
       expected: ["newer created", "older created"],
     },
@@ -339,7 +370,9 @@ describe("GET /api/lists/summary", () => {
   });
 
   it("loads channels only for the kept list ids", async () => {
-    seedSummaryLists(Array.from({ length: 8 }, (_, i) => ({ name: `L${i + 1}`, unwatched: i + 1 })));
+    seedSummaryLists(
+      Array.from({ length: 8 }, (_, i) => ({ name: `L${i + 1}`, unwatched: i + 1 })),
+    );
 
     await request(buildApp()).get("/api/lists/summary");
 
@@ -359,13 +392,17 @@ describe("GET /api/lists/summary", () => {
         feedRow({ listId: LIST_A, channelId: "UCa", n: 1 }),
         feedRow({ listId: LIST_B, channelId: "UCb", n: 2 }),
       ],
-      channelRows: [{ list_id: LIST_A, channel_id: "UCa", channel_title: "Alpha", channel_thumb_url: null }],
+      channelRows: [
+        { list_id: LIST_A, channel_id: "UCa", channel_title: "Alpha", channel_thumb_url: null },
+      ],
     });
 
     const res = await request(buildApp()).get("/api/lists/summary");
 
     expect(res.status).toBe(200);
-    const calls = vi.mocked(pool.query).mock.calls.map(([sql, params]) => ({ sql: String(sql), params }));
+    const calls = vi
+      .mocked(pool.query)
+      .mock.calls.map(([sql, params]) => ({ sql: String(sql), params }));
     const listsCall = calls.find(({ sql }) => /from lists\s+where user_id/.test(sql));
     const feedCall = calls.find(({ sql }) => sql.includes("join videos_cache"));
     const channelsCall = calls.find(({ sql }) => sql.includes("channel_thumb_url"));
@@ -386,7 +423,9 @@ describe("GET /api/lists/summary", () => {
     }
 
     function unwatchedRows(count: number) {
-      return Array.from({ length: count }, (_, i) => feedRow({ listId: LIST_A, channelId: "UC1", n: i }));
+      return Array.from({ length: count }, (_, i) =>
+        feedRow({ listId: LIST_A, channelId: "UC1", n: i }),
+      );
     }
 
     it("resume inside the first 50 gives that video, kind resume", async () => {
@@ -428,7 +467,9 @@ describe("GET /api/lists/summary", () => {
       // lookup only, user scoping is pinned by "scopes every summary query to the user"
       seedOneList(unwatchedRows(60));
 
-      const res = await request(buildApp()).get(summaryResumeUrl(`${OTHER_USER_LIST}:${videoId(10)}`));
+      const res = await request(buildApp()).get(
+        summaryResumeUrl(`${OTHER_USER_LIST}:${videoId(10)}`),
+      );
 
       expect(res.status).toBe(200);
       expect(res.body.lists[0].featuredVideo).toMatchObject({ videoId: videoId(0), kind: "next" });
@@ -449,7 +490,10 @@ describe("GET /api/lists/summary", () => {
       for (const entry of bad) {
         const res = await request(buildApp()).get(summaryResumeUrl(entry));
         expect(res.status).toBe(200);
-        expect(res.body.lists[0].featuredVideo).toMatchObject({ videoId: videoId(0), kind: "next" });
+        expect(res.body.lists[0].featuredVideo).toMatchObject({
+          videoId: videoId(0),
+          kind: "next",
+        });
       }
     });
 
@@ -458,7 +502,9 @@ describe("GET /api/lists/summary", () => {
       const first = encodeURIComponent(`${LIST_A}:${videoId(10)}`);
       const second = encodeURIComponent(`${LIST_A}:${videoId(11)}`);
 
-      const res = await request(buildApp()).get(`/api/lists/summary?resume=${first}&resume=${second}`);
+      const res = await request(buildApp()).get(
+        `/api/lists/summary?resume=${first}&resume=${second}`,
+      );
 
       expect(res.status).toBe(200);
       expect(res.body.lists[0].featuredVideo).toMatchObject({ videoId: videoId(0), kind: "next" });
@@ -467,15 +513,22 @@ describe("GET /api/lists/summary", () => {
     it("an uppercase list id in the hint matches", async () => {
       seedOneList(unwatchedRows(60));
 
-      const res = await request(buildApp()).get(summaryResumeUrl(`${LIST_A.toUpperCase()}:${videoId(10)}`));
+      const res = await request(buildApp()).get(
+        summaryResumeUrl(`${LIST_A.toUpperCase()}:${videoId(10)}`),
+      );
 
       expect(res.status).toBe(200);
-      expect(res.body.lists[0].featuredVideo).toMatchObject({ videoId: videoId(10), kind: "resume" });
+      expect(res.body.lists[0].featuredVideo).toMatchObject({
+        videoId: videoId(10),
+        kind: "resume",
+      });
     });
 
     it("first unwatched past index 50 gives the first item, kind next", async () => {
       seedOneList(
-        Array.from({ length: 60 }, (_, i) => feedRow({ listId: LIST_A, channelId: "UC1", n: i, watched: i < 50 })),
+        Array.from({ length: 60 }, (_, i) =>
+          feedRow({ listId: LIST_A, channelId: "UC1", n: i, watched: i < 50 }),
+        ),
       );
 
       const res = await request(buildApp()).get("/api/lists/summary");
@@ -486,7 +539,9 @@ describe("GET /api/lists/summary", () => {
 
     it("first unwatched inside the first 50 gives that video, kind next", async () => {
       seedOneList(
-        Array.from({ length: 60 }, (_, i) => feedRow({ listId: LIST_A, channelId: "UC1", n: i, watched: i < 3 })),
+        Array.from({ length: 60 }, (_, i) =>
+          feedRow({ listId: LIST_A, channelId: "UC1", n: i, watched: i < 3 }),
+        ),
       );
 
       const res = await request(buildApp()).get("/api/lists/summary");
@@ -514,7 +569,9 @@ describe("GET /api/lists/summary", () => {
 
     it("caught up gives the first item, kind next", async () => {
       seedOneList(
-        Array.from({ length: 60 }, (_, i) => feedRow({ listId: LIST_A, channelId: "UC1", n: i, watched: true })),
+        Array.from({ length: 60 }, (_, i) =>
+          feedRow({ listId: LIST_A, channelId: "UC1", n: i, watched: true }),
+        ),
       );
 
       const res = await request(buildApp()).get("/api/lists/summary");
@@ -536,11 +593,18 @@ describe("GET /api/lists/summary", () => {
       seedOneList(unwatchedRows(60));
       const junk = Array.from({ length: 100 }, () => "junk");
 
-      const late = await request(buildApp()).get(summaryResumeUrl([...junk, `${LIST_A}:${videoId(10)}`].join(",")));
-      const early = await request(buildApp()).get(summaryResumeUrl([`${LIST_A}:${videoId(10)}`, ...junk].join(",")));
+      const late = await request(buildApp()).get(
+        summaryResumeUrl([...junk, `${LIST_A}:${videoId(10)}`].join(",")),
+      );
+      const early = await request(buildApp()).get(
+        summaryResumeUrl([`${LIST_A}:${videoId(10)}`, ...junk].join(",")),
+      );
 
       expect(late.body.lists[0].featuredVideo).toMatchObject({ videoId: videoId(0), kind: "next" });
-      expect(early.body.lists[0].featuredVideo).toMatchObject({ videoId: videoId(10), kind: "resume" });
+      expect(early.body.lists[0].featuredVideo).toMatchObject({
+        videoId: videoId(10),
+        kind: "resume",
+      });
     });
 
     it("no hint value appears in any SQL text or params", async () => {
@@ -568,7 +632,12 @@ describe("GET /api/lists/summary", () => {
       lists: [listRow(LIST_A, "A")],
       feedRows: [feedRow({ listId: LIST_A, channelId: "UCa", n: 1 })],
       channelRows: [
-        { list_id: LIST_A, channel_id: "UCb", channel_title: "Beta", channel_thumb_url: "https://img.example/b.jpg" },
+        {
+          list_id: LIST_A,
+          channel_id: "UCb",
+          channel_title: "Beta",
+          channel_thumb_url: "https://img.example/b.jpg",
+        },
         { list_id: LIST_A, channel_id: "UCa", channel_title: "Alpha", channel_thumb_url: null },
       ],
     });
@@ -580,9 +649,14 @@ describe("GET /api/lists/summary", () => {
       { channelId: "UCb", title: "Beta", thumbUrl: "https://img.example/b.jpg" },
       { channelId: "UCa", title: "Alpha", thumbUrl: null },
     ]);
-    expect(Object.keys(res.body.lists[0]).sort()).toEqual(
-      ["channels", "featuredVideo", "id", "name", "unwatchedCount", "videoCount"],
-    );
+    expect(Object.keys(res.body.lists[0]).sort()).toEqual([
+      "channels",
+      "featuredVideo",
+      "id",
+      "name",
+      "unwatchedCount",
+      "videoCount",
+    ]);
   });
 
   it("a list with channels but no video rows gets zero counts and null featuredVideo", async () => {
@@ -652,7 +726,15 @@ describe("GET /api/lists", () => {
     const updatedAt = "2025-02-01T00:00:00.000Z";
     mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
       mockQueryResult({
-        rows: [{ id: LIST_A, name: "A", created_at: createdAt, updated_at: updatedAt, channel_count: "3" }],
+        rows: [
+          {
+            id: LIST_A,
+            name: "A",
+            created_at: createdAt,
+            updated_at: updatedAt,
+            channel_count: "3",
+          },
+        ],
       }),
     );
 

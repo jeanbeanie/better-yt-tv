@@ -1,4 +1,9 @@
-import { addReleaseMarker, entriesSinceLastRelease, hasReleaseMarker, suggestBump } from "./changelog.mjs";
+import {
+  addReleaseMarker,
+  entriesSinceLastRelease,
+  hasReleaseMarker,
+  suggestBump,
+} from "./changelog.mjs";
 import {
   bumpVersion,
   compareVersions,
@@ -43,7 +48,10 @@ function highestTag(tags) {
   return tags
     .filter((tag) => isVersion(tag.slice(1)))
     .map((tag) => tag.slice(1))
-    .reduce((best, version) => (best === null || compareVersions(version, best) > 0 ? version : best), null);
+    .reduce(
+      (best, version) => (best === null || compareVersions(version, best) > 0 ? version : best),
+      null,
+    );
 }
 
 function runRelease({ force, dryRun }, deps) {
@@ -51,7 +59,8 @@ function runRelease({ force, dryRun }, deps) {
 
   const branch = git(["branch", "--show-current"]).trim();
   if (branch === "") return fail(deps, "Detached HEAD. Check out a release branch first.");
-  if (branch === "main") return fail(deps, "Refusing to release from main. Switch to a release branch first.");
+  if (branch === "main")
+    return fail(deps, "Refusing to release from main. Switch to a release branch first.");
   if (git(["status", "--porcelain"]).trim() !== "") {
     return fail(deps, "Working tree is dirty. Commit or stash your changes first.");
   }
@@ -69,7 +78,10 @@ function runRelease({ force, dryRun }, deps) {
     reason = `forced ${force}`;
   } else if (!tags.includes(tagName(current))) {
     if (hasReleaseMarker(changelogText, current)) {
-      return fail(deps, `Release ${tagName(current)} was already prepared. After the PR is merged and the deploy is healthy, run pnpm release:tag.`);
+      return fail(
+        deps,
+        `Release ${tagName(current)} was already prepared. After the PR is merged and the deploy is healthy, run pnpm release:tag.`,
+      );
     }
     next = current;
     reason = "first release, no bump";
@@ -113,7 +125,9 @@ function printReleaseCommands(log, branch, version, bumped) {
   log(`  git add ${files}`);
   log(`  git commit -m "Release ${tagName(version)}"`);
   log(`  git push -u origin ${branch}`);
-  log("After the PR is merged and the deploy is healthy, run git switch main and git pull, then pnpm release:tag.");
+  log(
+    "After the PR is merged and the deploy is healthy, run git switch main and git pull, then pnpm release:tag.",
+  );
 }
 
 function runTag(deps) {
@@ -121,7 +135,9 @@ function runTag(deps) {
   const tag = tagName(readPackageVersion(readFile(PACKAGE_PATH)));
   if (listTags(git).includes(tag)) return fail(deps, `Tag ${tag} already exists.`);
 
-  log("The tag name comes from the checked out package.json. Run git switch main and git pull first.");
+  log(
+    "The tag name comes from the checked out package.json. Run git switch main and git pull first.",
+  );
   log("Run these yourself, the script does not run git:");
   log("  git log -1 --oneline");
   log("  # confirm the last commit is the release PR merge commit before tagging");

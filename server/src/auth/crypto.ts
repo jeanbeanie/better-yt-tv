@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 export function encryptRefreshToken(refreshToken: string, keyMaterial: string) {
   // hashes raw keyMaterial into 32 byte secret key
   const key = crypto.createHash("sha256").update(keyMaterial, "utf8").digest();
-  
+
   // generate a unique random 12-byte binary string
   // security: encrypting the exact same token twice will produce diff output strings
   const iv = crypto.randomBytes(12);

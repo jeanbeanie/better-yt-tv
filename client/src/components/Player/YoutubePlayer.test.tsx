@@ -36,10 +36,7 @@ describe("YoutubePlayer", () => {
     // A plain function expression, not an arrow function -- vi.fn() forwards
     // `new window.YT.Player(...)` to this implementation, and arrow
     // functions can never be used as constructors
-    mockPlayerConstructor = vi.fn(function (
-      _element: HTMLElement,
-      options: CapturedOptions,
-    ) {
+    mockPlayerConstructor = vi.fn(function (_element: HTMLElement, options: CapturedOptions) {
       capturedOptions = options;
       capturedEvents = options.events ?? {};
       return mockPlayerInstance;

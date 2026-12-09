@@ -13,7 +13,14 @@ import {
   markChannelCacheRefreshed,
 } from "../youtube/videos.js";
 import { recordQuotaUsage, type QuotaCallContext } from "../youtube/quota.js";
-import { getDueLiveChannels, findVideoIdsToClassify, findUpcomingVideoIds, classifyVideos, markLiveChannelsChecked, fetchRssIdsForChannels } from "../youtube/live.js";
+import {
+  getDueLiveChannels,
+  findVideoIdsToClassify,
+  findUpcomingVideoIds,
+  classifyVideos,
+  markLiveChannelsChecked,
+  fetchRssIdsForChannels,
+} from "../youtube/live.js";
 import { getAppSettings } from "../settings/appSettings.js";
 import type {
   YoutubeSubscriptionListItem,
@@ -30,99 +37,98 @@ type YoutubeSubscription = {
   channelId: string;
   title: string;
   thumbUrl: string | null;
-}
+};
 
 /* HELPER FUNCTIONS */
 
 // load and decrypt user's stored refresh token
-async function getUserRefreshToken(userId: string){
-    // look up refresh_token tied to currently logged in user
-    const tokenResponse = await pool.query(
-      `
+async function getUserRefreshToken(userId: string) {
+  // look up refresh_token tied to currently logged in user
+  const tokenResponse = await pool.query(
+    `
       select refresh_token_ciphertext
       from oauth_tokens
       where user_id = $1
       `,
-      [userId],
-    );
+    [userId],
+  );
 
-    if (tokenResponse.rowCount === 0) {
-      throw new Error("No OAuth tokens stored for this user.");
-    }
+  if (tokenResponse.rowCount === 0) {
+    throw new Error("No OAuth tokens stored for this user.");
+  }
 
-    return decryptRefreshToken(
-      tokenResponse.rows[0].refresh_token_ciphertext,
-      env.TOKEN_ENCRYPTION_KEY,
-    );
-  
+  return decryptRefreshToken(
+    tokenResponse.rows[0].refresh_token_ciphertext,
+    env.TOKEN_ENCRYPTION_KEY,
+  );
 }
 
-async function getGoogleAccessToken(userId:string) {
-    const refreshToken = await getUserRefreshToken(userId);
+async function getGoogleAccessToken(userId: string) {
+  const refreshToken = await getUserRefreshToken(userId);
 
-    // send in decrypted refresh token to get a fresh Google Access Token
-    const { access_token } = await refreshAccessToken({
-      clientId: env.GOOGLE_CLIENT_ID,
-      clientSecret: env.GOOGLE_CLIENT_SECRET,
-      refreshToken,
-    });
-    
-    return access_token;
+  // send in decrypted refresh token to get a fresh Google Access Token
+  const { access_token } = await refreshAccessToken({
+    clientId: env.GOOGLE_CLIENT_ID,
+    clientSecret: env.GOOGLE_CLIENT_SECRET,
+    refreshToken,
+  });
+
+  return access_token;
 }
 
 async function fetchYoutubeSubscriptions(
   accessToken: string,
   quotaContext?: QuotaCallContext,
 ): Promise<YoutubeSubscription[]> {
-    // YouTube Data API: subscriptions.list
-    // Follow nextPageToken until YouTube stops returning one, so accounts
-    // with more than 50 subscriptions (the max per page) are fully synced.
-    const results: YoutubeSubscription[] = [];
-    let pageToken: string | undefined;
+  // YouTube Data API: subscriptions.list
+  // Follow nextPageToken until YouTube stops returning one, so accounts
+  // with more than 50 subscriptions (the max per page) are fully synced.
+  const results: YoutubeSubscription[] = [];
+  let pageToken: string | undefined;
 
-    do {
-      const url = new URL("https://www.googleapis.com/youtube/v3/subscriptions");
-      url.searchParams.set("part", "snippet");
-      url.searchParams.set("mine", "true");
-      url.searchParams.set("maxResults", "50");
-      if (pageToken) {
-        url.searchParams.set("pageToken", pageToken);
-      }
+  do {
+    const url = new URL("https://www.googleapis.com/youtube/v3/subscriptions");
+    url.searchParams.set("part", "snippet");
+    url.searchParams.set("mine", "true");
+    url.searchParams.set("maxResults", "50");
+    if (pageToken) {
+      url.searchParams.set("pageToken", pageToken);
+    }
 
-      const ytResponse = await fetch(url, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
+    const ytResponse = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
 
-      // log quota usage for this page of results
-      await recordQuotaUsage("subscriptions.list", 1, quotaContext ?? {});
+    // log quota usage for this page of results
+    await recordQuotaUsage("subscriptions.list", 1, quotaContext ?? {});
 
-      if (!ytResponse.ok) {
-        const text = await ytResponse.text();
-        throw new Error(`YouTube API error: ${ytResponse.status} ${text}`);
-      }
+    if (!ytResponse.ok) {
+      const text = await ytResponse.text();
+      throw new Error(`YouTube API error: ${ytResponse.status} ${text}`);
+    }
 
-      const data = (await ytResponse.json()) as YoutubeSubscriptionsListResponse;
+    const data = (await ytResponse.json()) as YoutubeSubscriptionsListResponse;
 
-      // shape this page's items into our YoutubeSubscription type
-      const pageItems = (data.items ?? [])
-        .map((item: YoutubeSubscriptionListItem) => ({
-          channelId: item.snippet?.resourceId?.channelId,
-          title: item.snippet?.title,
-          thumbUrl:
-            item.snippet?.thumbnails?.medium?.url ??
-            item.snippet?.thumbnails?.default?.url ??
-            null,
-        }))
-        .filter((item): item is YoutubeSubscription => Boolean(
+    // shape this page's items into our YoutubeSubscription type
+    const pageItems = (data.items ?? [])
+      .map((item: YoutubeSubscriptionListItem) => ({
+        channelId: item.snippet?.resourceId?.channelId,
+        title: item.snippet?.title,
+        thumbUrl:
+          item.snippet?.thumbnails?.medium?.url ?? item.snippet?.thumbnails?.default?.url ?? null,
+      }))
+      .filter((item): item is YoutubeSubscription =>
+        Boolean(
           // Filter out malformed items so one bad row doesn't break everything
-          item.channelId && item.title
-        ));
+          item.channelId && item.title,
+        ),
+      );
 
-      results.push(...pageItems);
-      pageToken = data.nextPageToken;
-    } while (pageToken);
+    results.push(...pageItems);
+    pageToken = data.nextPageToken;
+  } while (pageToken);
 
-    return results;
+  return results;
 }
 
 /* YOUTUBE ROUTE HANDLERS */
@@ -189,9 +195,9 @@ youtubeRouter.post(
   "/refresh-all-cache",
   requireAuth,
   withYoutubeReauthHandling(async (req, res) => {
-     const userId = (req as AuthedRequest).userId;
-     const manual = req.body?.manual === true;
-     const action = manual ? "refresh-all-cache:manual" : "refresh-all-cache:auto";
+    const userId = (req as AuthedRequest).userId;
+    const manual = req.body?.manual === true;
+    const action = manual ? "refresh-all-cache:manual" : "refresh-all-cache:auto";
 
     const settings = await getAppSettings();
     if (settings.refreshPaused) {
@@ -258,13 +264,13 @@ youtubeRouter.post(
       const cacheState = await getChannelCacheState(channelId);
 
       // skip channels whose cache is still valid
-      if(!cacheState.stale) {
+      if (!cacheState.stale) {
         skippedChannels += 1;
         continue;
       }
 
       // only fetch access token if at least one channels needs refreshing
-      if(!accessToken) {
+      if (!accessToken) {
         accessToken = await getGoogleAccessToken(userId);
       }
 
@@ -352,8 +358,12 @@ async function runLiveRefresh(userId: string): Promise<LiveRefreshResult> {
   );
 
   const rows: Array<{ channel_id: string; enabled_live: boolean }> = liveResult.rows;
-  const liveChannelIds = rows.filter((row) => row.enabled_live === true).map((row) => row.channel_id);
-  const offChannelIds = rows.filter((row) => row.enabled_live !== true).map((row) => row.channel_id);
+  const liveChannelIds = rows
+    .filter((row) => row.enabled_live === true)
+    .map((row) => row.channel_id);
+  const offChannelIds = rows
+    .filter((row) => row.enabled_live !== true)
+    .map((row) => row.channel_id);
   const idleResponse: LiveRefreshResult = {
     ok: true,
     refreshPaused: false,
@@ -367,23 +377,31 @@ async function runLiveRefresh(userId: string): Promise<LiveRefreshResult> {
     return idleResponse;
   }
 
-  const dueChannels = liveChannelIds.length > 0
-    ? await getDueLiveChannels(liveChannelIds, env.YOUTUBE_LIVE_CACHE_TTL_MINUTES)
-    : [];
+  const dueChannels =
+    liveChannelIds.length > 0
+      ? await getDueLiveChannels(liveChannelIds, env.YOUTUBE_LIVE_CACHE_TTL_MINUTES)
+      : [];
 
   // best effort, failed RSS channels still classify cached ids
-  const rss = dueChannels.length > 0
-    ? await fetchRssIdsForChannels(dueChannels)
-    : { videoIds: [], attemptedChannelIds: [], failedChannels: 0 };
+  const rss =
+    dueChannels.length > 0
+      ? await fetchRssIdsForChannels(dueChannels)
+      : { videoIds: [], attemptedChannelIds: [], failedChannels: 0 };
 
   // off channels are rechecked for upcoming rows only, see findUpcomingVideoIds
-  const upcomingIds = offChannelIds.length > 0
-    ? await findUpcomingVideoIds(offChannelIds, LIVE_UPCOMING_RECHECK_MAX_IDS)
-    : [];
+  const upcomingIds =
+    offChannelIds.length > 0
+      ? await findUpcomingVideoIds(offChannelIds, LIVE_UPCOMING_RECHECK_MAX_IDS)
+      : [];
 
-  const dueIds = dueChannels.length > 0
-    ? await findVideoIdsToClassify(dueChannels, rss.videoIds, LIVE_CLASSIFY_MAX_IDS - upcomingIds.length)
-    : [];
+  const dueIds =
+    dueChannels.length > 0
+      ? await findVideoIdsToClassify(
+          dueChannels,
+          rss.videoIds,
+          LIVE_CLASSIFY_MAX_IDS - upcomingIds.length,
+        )
+      : [];
   const videoIds = [...upcomingIds, ...dueIds];
 
   let classifiedVideos = 0;

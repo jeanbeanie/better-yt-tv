@@ -3,7 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import ListsPage from "./ListsPage";
-import { getLists, getListFeed, markVideoWatched, markVideoUnwatched, refreshAllCache } from "../lib/api";
+import {
+  getLists,
+  getListFeed,
+  markVideoWatched,
+  markVideoUnwatched,
+  refreshAllCache,
+} from "../lib/api";
 import { FEED_PAGE_SIZE } from "../lib/feedPageSize";
 
 vi.mock("../lib/api", () => ({
@@ -76,9 +82,7 @@ describe("ListsPage", () => {
 
     renderPage();
 
-    expect(
-      await screen.findByText("You don't have any lists yet."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("You don't have any lists yet.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Create one" })).toHaveAttribute(
       "href",
       "/settings/lists",

@@ -65,9 +65,9 @@ describe("AllPage", () => {
     render(
       <MemoryRouter>
         <AllPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
-     const matches = await screen.findAllByText(/first video/i);
+    const matches = await screen.findAllByText(/first video/i);
     expect(matches.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -94,7 +94,7 @@ describe("AllPage", () => {
     render(
       <MemoryRouter>
         <AllPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await screen.findAllByText("First Video");
@@ -122,7 +122,7 @@ describe("AllPage", () => {
     render(
       <MemoryRouter>
         <AllPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await screen.findAllByText("Video 0");
@@ -143,7 +143,7 @@ describe("AllPage", () => {
     render(
       <MemoryRouter>
         <AllPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await screen.findAllByText("Video 0");
@@ -163,7 +163,7 @@ describe("AllPage", () => {
     render(
       <MemoryRouter>
         <AllPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(await screen.findByText(/temporarily paused/i)).toBeInTheDocument();
@@ -175,7 +175,7 @@ describe("AllPage", () => {
     render(
       <MemoryRouter>
         <AllPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await screen.findByText(/no videos yet/i);

@@ -310,9 +310,7 @@ export default function FeedView({
         <section>
           <h2 style={{ marginBottom: "1rem" }}>Queue</h2>
 
-          <div
-            style={{ display: "flex", margin: "1rem 0", gap: "1rem", justifyContent: "center" }}
-          >
+          <div style={{ display: "flex", margin: "1rem 0", gap: "1rem", justifyContent: "center" }}>
             <div>
               <CheckboxLabel
                 checked={hideWatched}

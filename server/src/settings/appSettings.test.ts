@@ -14,15 +14,17 @@ describe("getAppSettings", () => {
   });
 
   it("returns the settings row when one exists", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [
-        {
-          refresh_paused: true,
-          updated_at: new Date("2026-08-20T12:00:00Z"),
-          updated_by: "user-1",
-        },
-      ],
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [
+          {
+            refresh_paused: true,
+            updated_at: new Date("2026-08-20T12:00:00Z"),
+            updated_by: "user-1",
+          },
+        ],
+      }),
+    );
 
     const settings = await getAppSettings();
 
@@ -34,9 +36,7 @@ describe("getAppSettings", () => {
   });
 
   it("fails open to refreshPaused: false when the row is missing", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
-      mockQueryResult({ rows: [] }),
-    );
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({ rows: [] }));
 
     const settings = await getAppSettings();
 
@@ -51,15 +51,17 @@ describe("setRefreshPaused", () => {
   });
 
   it("updates the row and returns the new state", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [
-        {
-          refresh_paused: true,
-          updated_at: new Date("2026-08-20T12:00:00Z"),
-          updated_by: "user-1",
-        },
-      ],
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [
+          {
+            refresh_paused: true,
+            updated_at: new Date("2026-08-20T12:00:00Z"),
+            updated_by: "user-1",
+          },
+        ],
+      }),
+    );
 
     const settings = await setRefreshPaused(true, "user-1");
 

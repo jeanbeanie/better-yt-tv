@@ -157,9 +157,7 @@ describe("ListsSettingsPage", () => {
 
   it("shows a clean error and keeps the input populated when createList fails (e.g. duplicate name)", async () => {
     vi.mocked(getLists).mockResolvedValue({ lists: [] });
-    vi.mocked(createList).mockRejectedValue(
-      new Error("You already have a list with this name."),
-    );
+    vi.mocked(createList).mockRejectedValue(new Error("You already have a list with this name."));
 
     const user = userEvent.setup();
     renderPage();
@@ -170,9 +168,7 @@ describe("ListsSettingsPage", () => {
     await user.type(input, "News");
     await user.click(screen.getByRole("button", { name: "Create new list" }));
 
-    expect(
-      await screen.findByText("You already have a list with this name."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("You already have a list with this name.")).toBeInTheDocument();
     expect(input).toHaveValue("News");
   });
 
@@ -216,10 +212,7 @@ describe("ListsSettingsPage", () => {
       "href",
       "/settings/lists/l1",
     );
-    expect(screen.getByRole("link", { name: "View" })).toHaveAttribute(
-      "href",
-      "/lists?listId=l1",
-    );
+    expect(screen.getByRole("link", { name: "View" })).toHaveAttribute("href", "/lists?listId=l1");
   });
 
   it("confirms, deletes, and refetches the list on success", async () => {

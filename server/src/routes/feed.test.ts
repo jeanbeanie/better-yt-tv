@@ -35,11 +35,56 @@ function buildApp() {
 // rows already sorted published_at desc, same order the real query returns
 function makeRows() {
   return [
-    { video_id: "a3", channel_id: "A", channel_title: "A", title: "a3", published_at: "3", thumb_url: null, watched_at: null, is_watched: false },
-    { video_id: "a2", channel_id: "A", channel_title: "A", title: "a2", published_at: "2", thumb_url: null, watched_at: null, is_watched: false },
-    { video_id: "b1", channel_id: "B", channel_title: "B", title: "b1", published_at: "1", thumb_url: null, watched_at: null, is_watched: false },
-    { video_id: "a1", channel_id: "A", channel_title: "A", title: "a1", published_at: "0", thumb_url: null, watched_at: null, is_watched: false },
-    { video_id: "c1", channel_id: "C", channel_title: "C", title: "c1", published_at: "-1", thumb_url: null, watched_at: null, is_watched: false },
+    {
+      video_id: "a3",
+      channel_id: "A",
+      channel_title: "A",
+      title: "a3",
+      published_at: "3",
+      thumb_url: null,
+      watched_at: null,
+      is_watched: false,
+    },
+    {
+      video_id: "a2",
+      channel_id: "A",
+      channel_title: "A",
+      title: "a2",
+      published_at: "2",
+      thumb_url: null,
+      watched_at: null,
+      is_watched: false,
+    },
+    {
+      video_id: "b1",
+      channel_id: "B",
+      channel_title: "B",
+      title: "b1",
+      published_at: "1",
+      thumb_url: null,
+      watched_at: null,
+      is_watched: false,
+    },
+    {
+      video_id: "a1",
+      channel_id: "A",
+      channel_title: "A",
+      title: "a1",
+      published_at: "0",
+      thumb_url: null,
+      watched_at: null,
+      is_watched: false,
+    },
+    {
+      video_id: "c1",
+      channel_id: "C",
+      channel_title: "C",
+      title: "c1",
+      published_at: "-1",
+      thumb_url: null,
+      watched_at: null,
+      is_watched: false,
+    },
   ];
 }
 
@@ -50,9 +95,7 @@ describe("GET /api/feed/all", () => {
   });
 
   it("returns videos spread across channels instead of grouped by date alone", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
-      mockQueryResult({ rows: makeRows() }),
-    );
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({ rows: makeRows() }));
 
     const res = await request(buildApp()).get("/api/feed/all");
 
@@ -62,9 +105,7 @@ describe("GET /api/feed/all", () => {
   });
 
   it("paginates with offset and limit, reporting hasMore correctly", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
-      mockQueryResult({ rows: makeRows() }),
-    );
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({ rows: makeRows() }));
 
     const firstPage = await request(buildApp()).get("/api/feed/all?limit=2");
     expect(firstPage.body.items.map((r: Row) => r.video_id)).toEqual(["a3", "b1"]);
@@ -106,9 +147,7 @@ describe("GET /api/feed/all", () => {
 
   // pool is mocked, so this guards the query text only, not the filtering result
   it("excludes upcoming streams in the feed query", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
-      mockQueryResult({ rows: makeRows() }),
-    );
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({ rows: makeRows() }));
 
     const res = await request(buildApp()).get("/api/feed/all");
 
@@ -116,7 +155,9 @@ describe("GET /api/feed/all", () => {
     const feedCall = vi
       .mocked(pool.query)
       .mock.calls.find(([sql]) => String(sql).includes("join videos_cache"));
-    expect(String(feedCall?.[0])).toContain("coalesce(v.live_broadcast_content, 'none') <> 'upcoming'");
+    expect(String(feedCall?.[0])).toContain(
+      "coalesce(v.live_broadcast_content, 'none') <> 'upcoming'",
+    );
   });
 });
 
@@ -163,7 +204,10 @@ describe("GET /api/feed/lists/:listId", () => {
   });
 
   it("defaults to FEED_PAGE_SIZE items when no limit is given", async () => {
-    const rows = Array.from({ length: FEED_PAGE_SIZE + 10 }, (_, i) => ({ channel_id: "A", video_id: `v${i}` }));
+    const rows = Array.from({ length: FEED_PAGE_SIZE + 10 }, (_, i) => ({
+      channel_id: "A",
+      video_id: `v${i}`,
+    }));
     mockListLookup(rows);
 
     const res = await request(buildApp()).get(`/api/feed/lists/${LIST_ID}`);
@@ -183,7 +227,9 @@ describe("GET /api/feed/lists/:listId", () => {
     const feedCall = vi
       .mocked(pool.query)
       .mock.calls.find(([sql]) => String(sql).includes("join videos_cache"));
-    expect(String(feedCall?.[0])).toContain("coalesce(v.live_broadcast_content, 'none') <> 'upcoming'");
+    expect(String(feedCall?.[0])).toContain(
+      "coalesce(v.live_broadcast_content, 'none') <> 'upcoming'",
+    );
   });
 
   it("keeps the list feed item keys unchanged", async () => {

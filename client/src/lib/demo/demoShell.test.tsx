@@ -45,7 +45,9 @@ async function setEditOnCreate(user: UserEvent, on: boolean) {
 
 // id of a list created through the UI, read from the store
 function createdListId(name: string): string {
-  const list = getDemoStore().getLists().find((l) => l.name === name);
+  const list = getDemoStore()
+    .getLists()
+    .find((l) => l.name === name);
   if (!list) throw new Error(`no list named ${name}`);
   return list.id;
 }
@@ -141,20 +143,27 @@ describe("demo shell", () => {
     await screen.findByRole("link", { name: "Watch Space nerd" });
     const caption = within(spaceNerdCard()).getByText(/^(Up next|Continue watching): /);
     const title = caption.textContent?.replace(/^[^:]+: /, "") ?? "";
-    const expectedId = getDemoStore().getListFeed(SPACE_NERD, { offset: 0, limit: FEED_PAGE_SIZE })!.items[0].video_id;
+    const expectedId = getDemoStore().getListFeed(SPACE_NERD, { offset: 0, limit: FEED_PAGE_SIZE })!
+      .items[0].video_id;
 
     await user.click(screen.getByRole("link", { name: "Watch Space nerd" }));
 
     await waitFor(() => expect(window.location.pathname).toBe("/demo/lists"));
     await waitFor(() => expect(selectedQueueRow()).toHaveTextContent(title));
-    expect(window.localStorage.getItem(`betterYtTv.demo.selectedVideoId.list.${SPACE_NERD}`)).toBe(expectedId);
-    const keys = Array.from({ length: window.localStorage.length }, (_, i) => window.localStorage.key(i) ?? "");
+    expect(window.localStorage.getItem(`betterYtTv.demo.selectedVideoId.list.${SPACE_NERD}`)).toBe(
+      expectedId,
+    );
+    const keys = Array.from(
+      { length: window.localStorage.length },
+      (_, i) => window.localStorage.key(i) ?? "",
+    );
     expect(keys.filter((key) => key.startsWith("betterYtTv.selectedVideoId."))).toEqual([]);
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
 
   it("keeps a saved Space nerd video from the first page on the card and the lists page", async () => {
-    const saved = getDemoStore().getListFeed(SPACE_NERD, { offset: 0, limit: FEED_PAGE_SIZE })!.items[1];
+    const saved = getDemoStore().getListFeed(SPACE_NERD, { offset: 0, limit: FEED_PAGE_SIZE })!
+      .items[1];
     const key = `betterYtTv.demo.selectedVideoId.list.${SPACE_NERD}`;
     window.localStorage.setItem(key, saved.video_id);
     window.history.pushState({}, "", "/demo");
@@ -162,7 +171,9 @@ describe("demo shell", () => {
     renderShell();
 
     await screen.findByRole("link", { name: "Watch Space nerd" });
-    expect(within(spaceNerdCard()).getByText(`Continue watching: ${saved.title}`)).toBeInTheDocument();
+    expect(
+      within(spaceNerdCard()).getByText(`Continue watching: ${saved.title}`),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: "Watch Space nerd" }));
 
@@ -175,22 +186,33 @@ describe("demo shell", () => {
   it("opens a full list at its next video when the saved one is past the first page", async () => {
     const store = getDemoStore();
     const { id } = store.createList("Everything")!;
-    store.saveList(id, "Everything", DEMO_CHANNELS.map((c) => c.channelId));
+    store.saveList(
+      id,
+      "Everything",
+      DEMO_CHANNELS.map((c) => c.channelId),
+    );
     const queue = store.getListFeed(id, { offset: 0, limit: 200 })!.items;
     expect(queue.length).toBeGreaterThan(FEED_PAGE_SIZE);
-    window.localStorage.setItem(`betterYtTv.demo.selectedVideoId.list.${id}`, queue[FEED_PAGE_SIZE].video_id);
+    window.localStorage.setItem(
+      `betterYtTv.demo.selectedVideoId.list.${id}`,
+      queue[FEED_PAGE_SIZE].video_id,
+    );
     window.history.pushState({}, "", "/demo");
     const user = userEvent.setup();
     renderShell();
 
     const card = await screen.findByRole("link", { name: "Watch Everything" });
-    expect(within(card.closest("li") as HTMLElement).getByText(`Up next: ${queue[0].title}`)).toBeInTheDocument();
+    expect(
+      within(card.closest("li") as HTMLElement).getByText(`Up next: ${queue[0].title}`),
+    ).toBeInTheDocument();
 
     await user.click(card);
 
     await waitFor(() => expect(window.location.pathname).toBe("/demo/lists"));
     await waitFor(() => expect(selectedQueueRow()).toHaveTextContent(queue[0].title));
-    expect(window.localStorage.getItem(`betterYtTv.demo.selectedVideoId.list.${id}`)).toBe(queue[0].video_id);
+    expect(window.localStorage.getItem(`betterYtTv.demo.selectedVideoId.list.${id}`)).toBe(
+      queue[0].video_id,
+    );
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
 
@@ -221,7 +243,9 @@ describe("demo shell", () => {
 
     await user.click(screen.getByRole("link", { name: "Lists" }));
     const watchButton = await waitFor(() =>
-      within(selectedQueueRow().closest("li") as HTMLElement).getByRole("button", { name: /^Mark ".*" as watched$/ }),
+      within(selectedQueueRow().closest("li") as HTMLElement).getByRole("button", {
+        name: /^Mark ".*" as watched$/,
+      }),
     );
     await user.click(watchButton);
     await screen.findByRole("button", { name: /^Mark ".*" as unwatched$/ });
@@ -249,9 +273,13 @@ describe("demo shell", () => {
 
     renderShell();
 
-    const settingsNav = await screen.findByRole("link", { name: "Channels" }).then(
-      () => screen.getAllByRole("navigation").find((nav) => within(nav).queryByRole("link", { name: "Channels" })),
-    );
+    const settingsNav = await screen
+      .findByRole("link", { name: "Channels" })
+      .then(() =>
+        screen
+          .getAllByRole("navigation")
+          .find((nav) => within(nav).queryByRole("link", { name: "Channels" })),
+      );
     if (!settingsNav) throw new Error("settings nav not found");
     expect(within(settingsNav).getByRole("link", { name: "Channels" })).toHaveAttribute(
       "href",
@@ -271,7 +299,9 @@ describe("demo shell", () => {
     renderShell();
 
     await screen.findByRole("link", { name: "Exit demo" });
-    expect(screen.queryByRole("button", { name: "Delete my account and data" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Delete my account and data" }),
+    ).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
 
@@ -325,26 +355,32 @@ describe("demo shell", () => {
     ["/demo/lists", "Space nerd"],
     ["/demo/settings/channels", "NASA"],
     ["/demo/settings/lists", "Space nerd"],
-  ])(
-    "writes only the shared theme key and demo keys at %s",
-    async (path, expectedText) => {
-      window.history.pushState({}, "", path);
+  ])("writes only the shared theme key and demo keys at %s", async (path, expectedText) => {
+    window.history.pushState({}, "", path);
 
-      renderShell();
+    renderShell();
 
-      await screen.findAllByText(expectedText);
-      const keys = Array.from({ length: window.localStorage.length }, (_, i) => window.localStorage.key(i) ?? "");
-      expect(keys.filter((key) => key !== "betterYtTv.theme" && !key.startsWith("betterYtTv.demo."))).toEqual([]);
-      expect(
-        keys.filter(
-          (key) =>
-            ["betterYtTv.catchUpMode", "betterYtTv.selectedListId", "betterYtTv.editOnCreate", "betterYtTv.lastAutoRefreshAt"].includes(key) ||
-            key.startsWith("betterYtTv.selectedVideoId."),
-        ),
-      ).toEqual([]);
-      expect(fetchMock).toHaveBeenCalledTimes(0);
-    },
-  );
+    await screen.findAllByText(expectedText);
+    const keys = Array.from(
+      { length: window.localStorage.length },
+      (_, i) => window.localStorage.key(i) ?? "",
+    );
+    expect(
+      keys.filter((key) => key !== "betterYtTv.theme" && !key.startsWith("betterYtTv.demo.")),
+    ).toEqual([]);
+    expect(
+      keys.filter(
+        (key) =>
+          [
+            "betterYtTv.catchUpMode",
+            "betterYtTv.selectedListId",
+            "betterYtTv.editOnCreate",
+            "betterYtTv.lastAutoRefreshAt",
+          ].includes(key) || key.startsWith("betterYtTv.selectedVideoId."),
+      ),
+    ).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(0);
+  });
 
   it("writes the demo catch-up and edit-on-create keys on mount", async () => {
     window.history.pushState({}, "", "/demo/all");
@@ -388,7 +424,9 @@ describe("demo shell", () => {
     await screen.findByText(`Synced ${DEMO_CHANNELS.length} channels.`);
 
     await user.click(screen.getByRole("button", { name: "Manually Refresh Feed" }));
-    await screen.findByText(`Refreshed ${DEMO_CHANNELS.length} channels, skipped 0, cached ${DEMO_VIDEOS.length} videos.`);
+    await screen.findByText(
+      `Refreshed ${DEMO_CHANNELS.length} channels, skipped 0, cached ${DEMO_VIDEOS.length} videos.`,
+    );
 
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
@@ -436,7 +474,9 @@ describe("demo shell", () => {
 
     await user.click(screen.getByRole("link", { name: "Settings" }));
     await user.click(await screen.findByRole("checkbox", { name: "Include in All" }));
-    await waitFor(() => expect(screen.getByRole("checkbox", { name: "Include in All" })).toBeEnabled());
+    await waitFor(() =>
+      expect(screen.getByRole("checkbox", { name: "Include in All" })).toBeEnabled(),
+    );
     for (const box of screen.getAllByRole("checkbox", { name: "Enable in All" })) {
       expect(box).toBeChecked();
     }
@@ -477,8 +517,10 @@ describe("demo shell", () => {
 
     for (const list of DEMO_LISTS) expect(await screen.findByText(list.name)).toBeInTheDocument();
     const sizes = new Map<number, number>();
-    for (const list of DEMO_LISTS) sizes.set(list.channelIds.length, (sizes.get(list.channelIds.length) ?? 0) + 1);
-    for (const [size, lists] of sizes) expect(screen.getAllByText(`${size} channels`)).toHaveLength(lists);
+    for (const list of DEMO_LISTS)
+      sizes.set(list.channelIds.length, (sizes.get(list.channelIds.length) ?? 0) + 1);
+    for (const [size, lists] of sizes)
+      expect(screen.getAllByText(`${size} channels`)).toHaveLength(lists);
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
 
@@ -490,9 +532,13 @@ describe("demo shell", () => {
     const heading = await screen.findByRole("heading", { name: "Channels in this list" });
     const section = heading.parentElement as HTMLElement;
     const devIds = DEMO_LISTS.find((l) => l.listId === "demo-list-dev-talk")!.channelIds;
-    const devTitles = DEMO_CHANNELS.filter((c) => devIds.includes(c.channelId)).map((c) => c.title).sort(new Intl.Collator("en-US").compare);
+    const devTitles = DEMO_CHANNELS.filter((c) => devIds.includes(c.channelId))
+      .map((c) => c.title)
+      .sort(new Intl.Collator("en-US").compare);
     const titlePattern = new RegExp(`^(${devTitles.join("|")})$`);
-    await waitFor(() => expect(within(section).getAllByText(titlePattern)).toHaveLength(devTitles.length));
+    await waitFor(() =>
+      expect(within(section).getAllByText(titlePattern)).toHaveLength(devTitles.length),
+    );
     const titles = within(section).getAllByText(titlePattern);
     expect(titles.map((el) => el.textContent)).toEqual(devTitles);
     expect(fetchMock).toHaveBeenCalledTimes(0);
@@ -544,7 +590,9 @@ describe("demo shell", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     try {
       renderShell();
-      const devTalk = (await screen.findByRole("link", { name: "Dev talk" })).closest("li") as HTMLElement;
+      const devTalk = (await screen.findByRole("link", { name: "Dev talk" })).closest(
+        "li",
+      ) as HTMLElement;
 
       await user.click(within(devTalk).getByRole("button", { name: "Delete" }));
 
@@ -567,7 +615,9 @@ describe("demo shell", () => {
     await user.type(screen.getByRole("textbox", { name: "New list name" }), "Road trip");
     await user.click(screen.getByRole("button", { name: "Create new list" }));
 
-    await waitFor(() => expect(window.location.pathname).toBe(`/demo/settings/lists/${createdListId("Road trip")}`));
+    await waitFor(() =>
+      expect(window.location.pathname).toBe(`/demo/settings/lists/${createdListId("Road trip")}`),
+    );
     expect(await screen.findByRole("textbox", { name: "List name" })).toHaveValue("Road trip");
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
@@ -591,7 +641,11 @@ describe("demo shell", () => {
     window.history.pushState({}, "", "/demo/settings/lists");
     renderShell();
     const link = await screen.findByRole("link", { name: "Dev talk plus" });
-    expect(within(link.closest("li") as HTMLElement).getByText(`${DEMO_LISTS.find((l) => l.listId === "demo-list-dev-talk")!.channelIds.length + 1} channels`)).toBeInTheDocument();
+    expect(
+      within(link.closest("li") as HTMLElement).getByText(
+        `${DEMO_LISTS.find((l) => l.listId === "demo-list-dev-talk")!.channelIds.length + 1} channels`,
+      ),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Dev talk" })).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
@@ -635,8 +689,14 @@ describe("demo shell", () => {
 
     window.history.pushState({}, "", "/demo/settings/lists");
     renderShell();
-    const devTalk = (await screen.findByRole("link", { name: "Dev talk" })).closest("li") as HTMLElement;
-    expect(within(devTalk).getByText(`${DEMO_LISTS.find((l) => l.listId === "demo-list-dev-talk")!.channelIds.length} channels`)).toBeInTheDocument();
+    const devTalk = (await screen.findByRole("link", { name: "Dev talk" })).closest(
+      "li",
+    ) as HTMLElement;
+    expect(
+      within(devTalk).getByText(
+        `${DEMO_LISTS.find((l) => l.listId === "demo-list-dev-talk")!.channelIds.length} channels`,
+      ),
+    ).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Space nerd" })).toHaveLength(1);
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
@@ -650,7 +710,9 @@ describe("demo shell", () => {
 
     await user.type(screen.getByRole("textbox", { name: "New list name" }), "Road trip");
     await user.click(screen.getByRole("button", { name: "Create new list" }));
-    await waitFor(() => expect(window.location.pathname).toBe(`/demo/settings/lists/${createdListId("Road trip")}`));
+    await waitFor(() =>
+      expect(window.location.pathname).toBe(`/demo/settings/lists/${createdListId("Road trip")}`),
+    );
     await screen.findByRole("textbox", { name: "List name" });
 
     await user.type(
@@ -705,7 +767,9 @@ describe("demo shell", () => {
 
     window.history.pushState({}, "", "/demo/settings/lists");
     const second = renderShell();
-    const devTalk = (await screen.findByRole("link", { name: "Dev talk" })).closest("li") as HTMLElement;
+    const devTalk = (await screen.findByRole("link", { name: "Dev talk" })).closest(
+      "li",
+    ) as HTMLElement;
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     try {
       await user.click(within(devTalk).getByRole("button", { name: "Delete" }));

@@ -132,9 +132,7 @@ describe("getQuotaGroupsOnDate", () => {
   });
 
   it("filters on the pacific-date expression, passing the date through as a parameter", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
-      mockQueryResult({ rows: [] }),
-    );
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({ rows: [] }));
 
     await getQuotaGroupsOnDate("2026-08-17");
 
@@ -145,30 +143,32 @@ describe("getQuotaGroupsOnDate", () => {
   });
 
   it("keeps two users running the same action and call type on one day as separate rows", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [
-        {
-          action: "refresh-all-cache",
-          call_type: "playlistItems.list",
-          units: 900,
-          request_group_id: "group-a",
-          user_id: "user-1",
-          user_email: "one@example.com",
-          first_at: new Date("2026-08-17T18:00:00.000Z"),
-          last_at: new Date("2026-08-17T18:05:00.000Z"),
-        },
-        {
-          action: "refresh-all-cache",
-          call_type: "playlistItems.list",
-          units: 400,
-          request_group_id: "group-b",
-          user_id: "user-2",
-          user_email: "two@example.com",
-          first_at: new Date("2026-08-17T19:00:00.000Z"),
-          last_at: new Date("2026-08-17T19:02:00.000Z"),
-        },
-      ],
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [
+          {
+            action: "refresh-all-cache",
+            call_type: "playlistItems.list",
+            units: 900,
+            request_group_id: "group-a",
+            user_id: "user-1",
+            user_email: "one@example.com",
+            first_at: new Date("2026-08-17T18:00:00.000Z"),
+            last_at: new Date("2026-08-17T18:05:00.000Z"),
+          },
+          {
+            action: "refresh-all-cache",
+            call_type: "playlistItems.list",
+            units: 400,
+            request_group_id: "group-b",
+            user_id: "user-2",
+            user_email: "two@example.com",
+            first_at: new Date("2026-08-17T19:00:00.000Z"),
+            last_at: new Date("2026-08-17T19:02:00.000Z"),
+          },
+        ],
+      }),
+    );
 
     const groups = await getQuotaGroupsOnDate("2026-08-17");
 
@@ -195,20 +195,22 @@ describe("getQuotaGroupsOnDate", () => {
   });
 
   it("passes through a null action for pre migration rows", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [
-        {
-          action: null,
-          call_type: "channels.list",
-          units: 40,
-          request_group_id: null,
-          user_id: null,
-          user_email: null,
-          first_at: new Date("2026-08-17T10:00:00.000Z"),
-          last_at: new Date("2026-08-17T10:00:00.000Z"),
-        },
-      ],
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [
+          {
+            action: null,
+            call_type: "channels.list",
+            units: 40,
+            request_group_id: null,
+            user_id: null,
+            user_email: null,
+            first_at: new Date("2026-08-17T10:00:00.000Z"),
+            last_at: new Date("2026-08-17T10:00:00.000Z"),
+          },
+        ],
+      }),
+    );
 
     const groups = await getQuotaGroupsOnDate("2026-08-17");
 
@@ -219,30 +221,32 @@ describe("getQuotaGroupsOnDate", () => {
 
   it("gives two same-day runs of the same action by the same user separate lines", async () => {
     // regression test: two refresh-all-cache runs differ only by request_group_id
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [
-        {
-          action: "refresh-all-cache",
-          call_type: "playlistItems.list",
-          units: 500,
-          request_group_id: "run-2",
-          user_id: "user-1",
-          user_email: "one@example.com",
-          first_at: new Date("2026-08-17T20:00:00.000Z"),
-          last_at: new Date("2026-08-17T20:05:00.000Z"),
-        },
-        {
-          action: "refresh-all-cache",
-          call_type: "playlistItems.list",
-          units: 300,
-          request_group_id: "run-1",
-          user_id: "user-1",
-          user_email: "one@example.com",
-          first_at: new Date("2026-08-17T09:00:00.000Z"),
-          last_at: new Date("2026-08-17T09:03:00.000Z"),
-        },
-      ],
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [
+          {
+            action: "refresh-all-cache",
+            call_type: "playlistItems.list",
+            units: 500,
+            request_group_id: "run-2",
+            user_id: "user-1",
+            user_email: "one@example.com",
+            first_at: new Date("2026-08-17T20:00:00.000Z"),
+            last_at: new Date("2026-08-17T20:05:00.000Z"),
+          },
+          {
+            action: "refresh-all-cache",
+            call_type: "playlistItems.list",
+            units: 300,
+            request_group_id: "run-1",
+            user_id: "user-1",
+            user_email: "one@example.com",
+            first_at: new Date("2026-08-17T09:00:00.000Z"),
+            last_at: new Date("2026-08-17T09:03:00.000Z"),
+          },
+        ],
+      }),
+    );
 
     const groups = await getQuotaGroupsOnDate("2026-08-17");
 
@@ -258,9 +262,7 @@ describe("getQuotaCallsInGroup", () => {
   });
 
   it("filters on date, call type, action, user, and run, in that parameter order", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
-      mockQueryResult({ rows: [] }),
-    );
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({ rows: [] }));
 
     await getQuotaCallsInGroup({
       date: "2026-08-17",
@@ -270,16 +272,17 @@ describe("getQuotaCallsInGroup", () => {
       requestGroupId: "group-a",
     });
 
-    expect(pool.query).toHaveBeenCalledWith(
-      expect.stringContaining("is not distinct from"),
-      ["2026-08-17", "playlistItems.list", "refresh-all-cache", "user-1", "group-a"],
-    );
+    expect(pool.query).toHaveBeenCalledWith(expect.stringContaining("is not distinct from"), [
+      "2026-08-17",
+      "playlistItems.list",
+      "refresh-all-cache",
+      "user-1",
+      "group-a",
+    ]);
   });
 
   it("passes null action, userId, and requestGroupId through for pre migration rows", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
-      mockQueryResult({ rows: [] }),
-    );
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({ rows: [] }));
 
     await getQuotaCallsInGroup({
       date: "2026-08-17",
@@ -289,19 +292,24 @@ describe("getQuotaCallsInGroup", () => {
       requestGroupId: null,
     });
 
-    expect(pool.query).toHaveBeenCalledWith(
-      expect.any(String),
-      ["2026-08-17", "channels.list", null, null, null],
-    );
+    expect(pool.query).toHaveBeenCalledWith(expect.any(String), [
+      "2026-08-17",
+      "channels.list",
+      null,
+      null,
+      null,
+    ]);
   });
 
   it("maps rows to camelCase with an ISO-stamped calledAt, newest first as returned by postgres", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [
-        { call_type: "channels.list", units: 1, called_at: new Date("2026-08-17T20:00:00.000Z") },
-        { call_type: "channels.list", units: 1, called_at: new Date("2026-08-17T09:00:00.000Z") },
-      ],
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [
+          { call_type: "channels.list", units: 1, called_at: new Date("2026-08-17T20:00:00.000Z") },
+          { call_type: "channels.list", units: 1, called_at: new Date("2026-08-17T09:00:00.000Z") },
+        ],
+      }),
+    );
 
     const calls = await getQuotaCallsInGroup({
       date: "2026-08-17",
@@ -343,9 +351,7 @@ describe("summarizeToday", () => {
   });
 
   it("clamps remaining at zero when usage exceeds budget", () => {
-    const days = [
-      { date: "2026-08-17", total: DAILY_QUOTA_BUDGET + 500, breakdown: [] },
-    ];
+    const days = [{ date: "2026-08-17", total: DAILY_QUOTA_BUDGET + 500, breakdown: [] }];
 
     expect(summarizeToday(days, "2026-08-17").remaining).toBe(0);
   });

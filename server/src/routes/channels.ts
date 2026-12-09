@@ -44,7 +44,6 @@ channelsRouter.get("/", requireAuth, async (req, res, next) => {
   }
 });
 
-
 // PATCH /api/channels/bulk
 // Update one or more preference flags for many channels at once
 channelsRouter.patch("/bulk", requireAuth, async (req, res, next) => {
@@ -117,7 +116,6 @@ channelsRouter.patch("/bulk", requireAuth, async (req, res, next) => {
   }
 });
 
-
 // PATCH /api/channels/:channelId
 // Update one or more preference flags for a single channel
 channelsRouter.patch("/:channelId", requireAuth, async (req, res, next) => {
@@ -137,7 +135,7 @@ channelsRouter.patch("/:channelId", requireAuth, async (req, res, next) => {
     }
 
     // Build a partial update dynamically so the client can send only the field(s) it changed
-    
+
     // updates will hold SQL fragments like enabled_all=$1
     const updates: string[] = [];
     // values will hold the actual values in matching order
@@ -145,7 +143,7 @@ channelsRouter.patch("/:channelId", requireAuth, async (req, res, next) => {
     // tracks which $N placeholder we're up to
     let paramIndex = 1;
 
-    // ensure params to be updated is intentional booleans 
+    // ensure params to be updated is intentional booleans
     // rather than simply undefined from client
     if (typeof enabledAll === "boolean") {
       updates.push(`enabled_all = $${paramIndex}`);

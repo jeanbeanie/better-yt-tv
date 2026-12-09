@@ -1,7 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { pool } from "../db/pool.js";
 
-
 // extend standard Express Request to include userId
 export type AuthedRequest = Request & {
   userId: string;
@@ -10,8 +9,8 @@ export type AuthedRequest = Request & {
 };
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
-// Middleware to check if a user is securely logged in 
-// before allowing them access to a specific route
+  // Middleware to check if a user is securely logged in
+  // before allowing them access to a specific route
 
   try {
     // look for session id cookie sent by user's browser
@@ -19,9 +18,9 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
     // no session found, user isn't logged into site
     if (!sid) {
-      return res.status(401).json({ 
+      return res.status(401).json({
         code: "AUTH_REQUIRED",
-        message: "You must be signed in to continue.", 
+        message: "You must be signed in to continue.",
       });
     }
 

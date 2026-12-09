@@ -34,7 +34,7 @@ export default function ListsPage() {
   const [refreshPaused, setRefreshPaused] = useState(false);
 
   const redirectIfAuthError = useAuthRedirect(setError);
-  useBackgroundRefresh(refreshItems, setRefreshPaused, setRefreshing)
+  useBackgroundRefresh(refreshItems, setRefreshPaused, setRefreshing);
 
   async function loadLists() {
     try {
@@ -50,16 +50,14 @@ export default function ListsPage() {
         // takes priority over the remembered selection
         const requestedListId = searchParams.get("listId");
         const isRequestedValid =
-          requestedListId &&
-          loadedLists.some((list) => list.id === requestedListId);
+          requestedListId && loadedLists.some((list) => list.id === requestedListId);
 
         if (isRequestedValid) {
           setSelectedListId(requestedListId);
         } else {
           // restore the previously selected list if it still exists, else default to the first
           const stored = window.localStorage.getItem(prefStorageKey(SELECTED_LIST_STORAGE_KEY));
-          const isStoredStillValid =
-            stored && loadedLists.some((list) => list.id === stored);
+          const isStoredStillValid = stored && loadedLists.some((list) => list.id === stored);
           setSelectedListId(isStoredStillValid ? stored : loadedLists[0].id);
         }
       }
@@ -110,7 +108,9 @@ export default function ListsPage() {
     if (!selectedListId) return;
 
     try {
-      const data = await getListFeed(selectedListId, { limit: Math.max(items.length, DEFAULT_LIMIT) });
+      const data = await getListFeed(selectedListId, {
+        limit: Math.max(items.length, DEFAULT_LIMIT),
+      });
       setItems(data.items ?? []);
       setHasMore(data.hasMore ?? false);
     } catch (err) {
@@ -123,7 +123,10 @@ export default function ListsPage() {
     if (!selectedListId) return;
 
     try {
-      const data = await getListFeed(selectedListId, { offset: items.length, limit: DEFAULT_LIMIT });
+      const data = await getListFeed(selectedListId, {
+        offset: items.length,
+        limit: DEFAULT_LIMIT,
+      });
       setItems((prev) => [...prev, ...(data.items ?? [])]);
       setHasMore(data.hasMore ?? false);
     } catch (err) {
@@ -202,9 +205,9 @@ export default function ListsPage() {
                 <div>
                   <p>No videos available for this list right now.</p>
                   <MutedText style={{ marginTop: "0.5rem" }}>
-                    This can happen if the list has no channels yet, a channel&apos;s
-                    been unsubscribed from, a channel hasn&apos;t synced yet, or every
-                    cached video from its channels is a Short you&apos;ve excluded.
+                    This can happen if the list has no channels yet, a channel&apos;s been
+                    unsubscribed from, a channel hasn&apos;t synced yet, or every cached video from
+                    its channels is a Short you&apos;ve excluded.
                   </MutedText>
                   <p style={{ marginTop: "1rem" }}>
                     <Link to={`/settings/lists/${selectedListId}`}>Manage this list</Link>

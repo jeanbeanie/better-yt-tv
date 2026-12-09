@@ -6,12 +6,11 @@ import ListsGrid from "../components/ListsGrid";
 import PlayIcon from "../components/PlayIcon";
 import { GITHUB_URL, LINKEDIN_URL } from "../lib/contactLinks";
 
-
 type homePageProps = {
   user: User | null;
   error: string | null;
   loading: boolean;
-}
+};
 
 const buttonRowStyle = {
   display: "flex",
@@ -34,8 +33,8 @@ function TryDemoButton() {
   );
 }
 
-export default function HomePage(props:homePageProps) {
-  const {user, error, loading} = props;
+export default function HomePage(props: homePageProps) {
+  const { user, error, loading } = props;
   const canLogin = hasInviteCode();
   const showLists = !loading && Boolean(user);
 
@@ -51,8 +50,8 @@ export default function HomePage(props:homePageProps) {
           Stop scrolling. Start watching.
         </p>
         <p style={{ maxWidth: "34rem", margin: "1rem auto 0" }}>
-          Every channel&apos;s latest video, queued round-robin. No algorithm, no
-          more missing uploads you care about.
+          Every channel&apos;s latest video, queued round-robin. No algorithm, no more missing
+          uploads you care about.
         </p>
 
         {loading && <Spinner label="Loading user..." />}
@@ -79,7 +78,14 @@ export default function HomePage(props:homePageProps) {
 
         {!loading && !user && !canLogin && (
           <div style={{ marginTop: "2rem" }}>
-            <p style={{ fontSize: "1.25rem", fontWeight: 600, color: "var(--text)", marginBottom: "0.75rem" }}>
+            <p
+              style={{
+                fontSize: "1.25rem",
+                fontWeight: 600,
+                color: "var(--text)",
+                marginBottom: "0.75rem",
+              }}
+            >
               This app requires an invite right now!
             </p>
             <p style={{ fontSize: "0.875rem" }}>
@@ -88,11 +94,7 @@ export default function HomePage(props:homePageProps) {
                 GitHub
               </a>
               {" · "}
-              <a
-                href={LINKEDIN_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
                 LinkedIn
               </a>
             </p>
