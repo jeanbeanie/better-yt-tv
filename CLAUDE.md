@@ -23,6 +23,7 @@ pnpm --filter server dev     # tsx watch src/index.ts
 pnpm --filter client dev     # vite
 
 # tests
+pnpm test                          # client, server and release script tests in order, stops at the first failure
 pnpm --filter server test          # vitest run
 pnpm --filter server test:watch
 pnpm --filter client test          # vitest run
@@ -45,11 +46,17 @@ pnpm db:up       # apply migrations
 pnpm db:status   # show migration status
 pnpm db:new      # create a new migration file
 
+# formatting (prettier, width 100, markdown ignored)
+pnpm format                  # writes, formats the whole repo
+pnpm format:check            # checks only, CI runs it
+
 # releases (prints the git commands, never runs git)
 pnpm release [minor|patch] [--dry-run]   # edits package.json version and changelog marker, run on a release branch
 pnpm release:tag                         # prints the tag commands
 pnpm test:scripts                        # vitest for scripts/release
 ```
+
+`pnpm test` uses vitest's default worker count and has no cap. Agents run the per package test commands with `nice -n 19` and `--maxWorkers=2` instead, for example `nice -n 19 pnpm --filter client exec vitest run --maxWorkers=2`. Jeane runs `pnpm test` bare as the final check, with dev servers stopped, saved with `pnpm test 2>&1 | tee /tmp/test-all.log`. A busy machine can make client tests time out at 5 seconds per test.
 
 Postgres itself runs via `docker-compose.yml` (`db` service, port 5432). Migrations live in `server/src/db/migrations/`; the schema dump lives at `server/src/db/schema.sql`.
 
