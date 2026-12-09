@@ -3,7 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ListEditorPage from "./ListEditorPage";
-import { getList, getChannels, saveList, deleteList, refreshAllCache, ApiError } from "../../lib/api";
+import {
+  getList,
+  getChannels,
+  saveList,
+  deleteList,
+  refreshAllCache,
+  ApiError,
+} from "../../lib/api";
 
 vi.mock("../../lib/api", async () => {
   const actual = await vi.importActual<typeof import("../../lib/api")>("../../lib/api");
@@ -34,7 +41,9 @@ function makeChannel(i: number, title: string) {
 // both pagination (35 is more than PAGE_SIZE of 25) and searching for
 // something far down the list, the actual scenario Load more is for
 const MANY_CHANNELS = [
-  ...Array.from({ length: 35 }, (_, i) => makeChannel(i + 1, `Channel ${String(i + 1).padStart(2, "0")}`)),
+  ...Array.from({ length: 35 }, (_, i) =>
+    makeChannel(i + 1, `Channel ${String(i + 1).padStart(2, "0")}`),
+  ),
   makeChannel(999, "Zebra Exclusive"),
 ];
 
@@ -453,9 +462,7 @@ describe("ListEditorPage", () => {
         channels: [],
       },
     });
-    vi.mocked(saveList).mockRejectedValue(
-      new Error("You already have a list with this name."),
-    );
+    vi.mocked(saveList).mockRejectedValue(new Error("You already have a list with this name."));
 
     const user = userEvent.setup();
     renderPage("l1");
@@ -465,9 +472,7 @@ describe("ListEditorPage", () => {
     await user.type(nameInput, "Music");
     await user.click(screen.getAllByRole("button", { name: "Save list" })[0]);
 
-    expect(
-      await screen.findAllByText("You already have a list with this name."),
-    ).toHaveLength(2);
+    expect(await screen.findAllByText("You already have a list with this name.")).toHaveLength(2);
     expect(screen.getByDisplayValue("Music")).toBeInTheDocument();
     expect(getList).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole("alert")).toHaveLength(1);
@@ -749,7 +754,9 @@ describe("ListEditorPage", () => {
       "href",
       "/settings/channels",
     );
-    expect(screen.queryByPlaceholderText("Search your subscribed channels")).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("Search your subscribed channels"),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps the search box and shows no sync prompt when channels are synced", async () => {

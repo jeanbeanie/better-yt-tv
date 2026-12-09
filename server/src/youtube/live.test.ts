@@ -12,7 +12,15 @@ vi.mock("./quota.js", () => ({
 
 const { pool } = await import("../db/pool.js");
 const { recordQuotaUsage } = await import("./quota.js");
-const { fetchChannelRssVideoIds, fetchRssIdsForChannels, classifyVideos, findVideoIdsToClassify, findUpcomingVideoIds, getDueLiveChannels, markLiveChannelsChecked } = await import("./live.js");
+const {
+  fetchChannelRssVideoIds,
+  fetchRssIdsForChannels,
+  classifyVideos,
+  findVideoIdsToClassify,
+  findUpcomingVideoIds,
+  getDueLiveChannels,
+  markLiveChannelsChecked,
+} = await import("./live.js");
 
 const CHANNEL_ID = "UCxxxxxxxxxxxxxxxxxxxxxx";
 
@@ -85,8 +93,7 @@ describe("fetchChannelRssVideoIds", () => {
 
   it("throws on a non-2xx status without including the response body", async () => {
     global.fetch = vi.fn(
-      async () =>
-        new Response("<html>upstream outage page marker</html>", { status: 503 }),
+      async () => new Response("<html>upstream outage page marker</html>", { status: 503 }),
     ) as unknown as typeof fetch;
 
     const err = await fetchChannelRssVideoIds(CHANNEL_ID).catch((e: unknown) => e);
@@ -160,7 +167,12 @@ describe("fetchRssIdsForChannels", () => {
 
     const result = await fetchRssIdsForChannels([c0, c1, c2, c0]);
 
-    expect([...result.videoIds].sort()).toEqual([videoIdOf(1), videoIdOf(2), videoIdOf(3), videoIdOf(4)]);
+    expect([...result.videoIds].sort()).toEqual([
+      videoIdOf(1),
+      videoIdOf(2),
+      videoIdOf(3),
+      videoIdOf(4),
+    ]);
     expect(result.attemptedChannelIds).toEqual([c0, c1, c2]);
     expect(result.failedChannels).toBe(0);
     expect(vi.mocked(global.fetch)).toHaveBeenCalledTimes(3);
@@ -211,7 +223,11 @@ describe("fetchRssIdsForChannels", () => {
     const result = await fetchRssIdsForChannels(channels);
 
     expect(vi.mocked(global.fetch)).toHaveBeenCalledTimes(5);
-    expect(result).toEqual({ videoIds: [], attemptedChannelIds: channels.slice(0, 5), failedChannels: 5 });
+    expect(result).toEqual({
+      videoIds: [],
+      attemptedChannelIds: channels.slice(0, 5),
+      failedChannels: 5,
+    });
     expect(errorSpy).toHaveBeenCalledTimes(5);
   });
 
@@ -245,8 +261,15 @@ describe("fetchRssIdsForChannels", () => {
 
     const result = await fetchRssIdsForChannels([c0, c1]);
 
-    expect(result).toEqual({ videoIds: [videoIdOf(1)], attemptedChannelIds: [c0, c1], failedChannels: 1 });
-    expect(errorSpy).toHaveBeenCalledWith(`Failed to fetch RSS for channel ${c0}:`, expect.any(TypeError));
+    expect(result).toEqual({
+      videoIds: [videoIdOf(1)],
+      attemptedChannelIds: [c0, c1],
+      failedChannels: 1,
+    });
+    expect(errorSpy).toHaveBeenCalledWith(
+      `Failed to fetch RSS for channel ${c0}:`,
+      expect.any(TypeError),
+    );
   });
 
   it("stops starting new groups once the time budget is spent", async () => {
@@ -374,9 +397,9 @@ describe("classifyVideos", () => {
         : jsonResponse(requested.map(validItem)),
     );
 
-    await expect(
-      classifyVideos({ accessToken: "token", videoIds: idsOf(100) }),
-    ).rejects.toThrow("YouTube video details fetch failed: 500");
+    await expect(classifyVideos({ accessToken: "token", videoIds: idsOf(100) })).rejects.toThrow(
+      "YouTube video details fetch failed: 500",
+    );
 
     expect(pool.query).toHaveBeenCalledTimes(1);
     const [, params] = vi.mocked(pool.query).mock.calls[0];
@@ -416,11 +439,7 @@ describe("classifyVideos", () => {
     const parts = String(sql).split("on conflict");
     expect(parts).toHaveLength(2);
     const conflictClause = parts[1];
-    for (const column of [
-      "live_broadcast_content",
-      "scheduled_start_time",
-      "actual_start_time",
-    ]) {
+    for (const column of ["live_broadcast_content", "scheduled_start_time", "actual_start_time"]) {
       expect(conflictClause).toContain(column);
     }
     for (const column of ["published_at", "title", "thumb_url", "fetched_at"]) {
@@ -519,7 +538,9 @@ describe("classifyVideos", () => {
 
   it("runs no upsert when every item in a batch is invalid", async () => {
     mockVideosFetch(() =>
-      jsonResponse([{ id: "noTitle", snippet: { channelId: "UCchan", publishedAt: PUBLISHED_AT } }]),
+      jsonResponse([
+        { id: "noTitle", snippet: { channelId: "UCchan", publishedAt: PUBLISHED_AT } },
+      ]),
     );
 
     const saved = await classifyVideos({ accessToken: "token", videoIds: ["noTitle"] });
@@ -555,7 +576,9 @@ describe("classifyVideos", () => {
 
   it("saves an item with an unparseable scheduledStartTime with a null scheduled start", async () => {
     mockVideosFetch(() =>
-      jsonResponse([{ ...validItem("sched"), liveStreamingDetails: { scheduledStartTime: "garbage" } }]),
+      jsonResponse([
+        { ...validItem("sched"), liveStreamingDetails: { scheduledStartTime: "garbage" } },
+      ]),
     );
 
     const saved = await classifyVideos({ accessToken: "token", videoIds: ["sched"] });
@@ -616,9 +639,9 @@ describe("classifyVideos", () => {
         : jsonResponse(requested.filter((id) => id !== "vid0").map(validItem)),
     );
 
-    await expect(
-      classifyVideos({ accessToken: "token", videoIds: idsOf(100) }),
-    ).rejects.toThrow("YouTube video details fetch failed: 500");
+    await expect(classifyVideos({ accessToken: "token", videoIds: idsOf(100) })).rejects.toThrow(
+      "YouTube video details fetch failed: 500",
+    );
 
     const updates = updateCalls();
     expect(updates).toHaveLength(1);
@@ -630,21 +653,24 @@ describe("classifyVideos", () => {
   it.each([
     ["an empty object", {}],
     ["a non-array items value", { items: "nope" }],
-  ])("treats a response with %s as no information and does not retire or upsert", async (_label, body) => {
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      mockVideosFetch(() => new Response(JSON.stringify(body), { status: 200 }));
+  ])(
+    "treats a response with %s as no information and does not retire or upsert",
+    async (_label, body) => {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        mockVideosFetch(() => new Response(JSON.stringify(body), { status: 200 }));
 
-      const saved = await classifyVideos({ accessToken: "token", videoIds: ["vid1", "vid2"] });
+        const saved = await classifyVideos({ accessToken: "token", videoIds: ["vid1", "vid2"] });
 
-      expect(saved).toBe(0);
-      expect(insertCalls()).toHaveLength(0);
-      expect(updateCalls()).toHaveLength(0);
-      expect(errorSpy).toHaveBeenCalledTimes(1);
-    } finally {
-      errorSpy.mockRestore();
-    }
-  });
+        expect(saved).toBe(0);
+        expect(insertCalls()).toHaveLength(0);
+        expect(updateCalls()).toHaveLength(0);
+        expect(errorSpy).toHaveBeenCalledTimes(1);
+      } finally {
+        errorSpy.mockRestore();
+      }
+    },
+  );
 
   it("retires requested ids when videos.list answers with an empty items array", async () => {
     mockVideosFetch(() => jsonResponse([]));

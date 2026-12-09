@@ -34,7 +34,7 @@ authRouter.get("/login", async (req: Request, res: Response) => {
     sameSite: env.cookieSameSite,
     secure: env.isSecureContext,
     maxAge: 10 * 60 * 1000, // 10 minutes
-    path:"/",
+    path: "/",
   });
 
   // Carry the invite code to callback, where we'll know whether this is a
@@ -44,7 +44,7 @@ authRouter.get("/login", async (req: Request, res: Response) => {
     sameSite: env.cookieSameSite,
     secure: env.isSecureContext,
     maxAge: 10 * 60 * 1000, // 10 minutes
-    path:"/",
+    path: "/",
   });
 
   const authUrl = buildGoogleAuthUrl({
@@ -64,26 +64,21 @@ authRouter.get("/login", async (req: Request, res: Response) => {
   res.redirect(authUrl);
 });
 
-
 // POST /api/auth/logout
 authRouter.post("/logout", async (req: Request, res: Response, next) => {
-
   try {
     const sid = req.cookies?.sid;
 
     // always clear cookie (missing or not) so browser state resets
     res.clearCookie("sid", {
-      path:"/",
+      path: "/",
     });
 
-    if(!sid) return res.json({ ok:true });
+    if (!sid) return res.json({ ok: true });
 
     // find who this session belongs to, so the local refresh token can be
     // deleted alongside revoking the session itself
-    const sessionResult = await pool.query(
-      `select user_id from sessions where id = $1`,
-      [sid],
-    );
+    const sessionResult = await pool.query(`select user_id from sessions where id = $1`, [sid]);
     const userId = sessionResult.rows[0]?.user_id as string | undefined;
 
     if (userId) {
@@ -95,7 +90,6 @@ authRouter.post("/logout", async (req: Request, res: Response, next) => {
     next(err);
   }
 });
-
 
 // GET /api/auth/callback
 authRouter.get("/callback", authRateLimit, async (req: Request, res: Response, next) => {
@@ -189,11 +183,7 @@ authRouter.get("/callback", authRateLimit, async (req: Request, res: Response, n
               scopes = excluded.scopes,
               updated_at = now()
         `,
-        [
-          userId,
-          encrypted,
-          tokens.scope ?? null,
-        ],
+        [userId, encrypted, tokens.scope ?? null],
       );
     }
 
@@ -305,4 +295,3 @@ authRouter.delete("/account", requireAuth, async (req: Request, res: Response, n
     next(err);
   }
 });
-

@@ -37,9 +37,8 @@ vi.mock("../invites/invites.js", () => ({
 const { getQuotaHistory, getQuotaGroupsOnDate, getQuotaCallsInGroup, summarizeToday } =
   await import("../youtube/quota.js");
 const { getAppSettings, setRefreshPaused } = await import("../settings/appSettings.js");
-const { createInvite, listInvites, deleteInvite, countUsers } = await import(
-  "../invites/invites.js"
-);
+const { createInvite, listInvites, deleteInvite, countUsers } =
+  await import("../invites/invites.js");
 const { adminRouter } = await import("./admin.js");
 
 function buildApp() {
@@ -53,7 +52,9 @@ describe("GET /api/admin/quota", () => {
   it("returns today's summary and history for an admin", async () => {
     mockIsAdmin = true;
     vi.mocked(getQuotaHistory).mockResolvedValue({
-      days: [{ date: "2026-08-19", total: 5, breakdown: [{ callType: "playlistItems.list", units: 5 }] }],
+      days: [
+        { date: "2026-08-19", total: 5, breakdown: [{ callType: "playlistItems.list", units: 5 }] },
+      ],
       todayDate: "2026-08-19",
     });
     vi.mocked(summarizeToday).mockReturnValue({
@@ -354,9 +355,7 @@ describe("POST /api/admin/invites", () => {
       usedByEmail: null,
     });
 
-    const res = await request(buildApp())
-      .post("/api/admin/invites")
-      .send({ note: "for a friend" });
+    const res = await request(buildApp()).post("/api/admin/invites").send({ note: "for a friend" });
 
     expect(res.status).toBe(200);
     expect(createInvite).toHaveBeenCalledWith("for a friend", "test-user-id");

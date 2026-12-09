@@ -11,8 +11,14 @@ vi.mock("../db/pool.js", () => ({
 }));
 
 const { pool } = await import("../db/pool.js");
-const { validateInviteCode, consumeInviteCode, createInvite, listInvites, deleteInvite, countUsers } =
-  await import("./invites.js");
+const {
+  validateInviteCode,
+  consumeInviteCode,
+  createInvite,
+  listInvites,
+  deleteInvite,
+  countUsers,
+} = await import("./invites.js");
 
 beforeEach(() => {
   vi.mocked(pool.query).mockReset();
@@ -65,15 +71,17 @@ describe("consumeInviteCode", () => {
 
 describe("createInvite", () => {
   it("inserts a new code and returns it unused", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [
-        {
-          code: "generated-code",
-          note: "for a friend",
-          created_at: new Date("2026-08-23T12:00:00Z"),
-        },
-      ],
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [
+          {
+            code: "generated-code",
+            note: "for a friend",
+            created_at: new Date("2026-08-23T12:00:00Z"),
+          },
+        ],
+      }),
+    );
 
     const invite = await createInvite("for a friend", "admin-1");
 
@@ -94,24 +102,26 @@ describe("createInvite", () => {
 
 describe("listInvites", () => {
   it("maps joined rows, including an invite nobody has used yet", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [
-        {
-          code: "used-code",
-          note: null,
-          created_at: new Date("2026-08-20T00:00:00Z"),
-          used_at: new Date("2026-08-21T00:00:00Z"),
-          used_by_email: "friend@example.com",
-        },
-        {
-          code: "unused-code",
-          note: "spare",
-          created_at: new Date("2026-08-22T00:00:00Z"),
-          used_at: null,
-          used_by_email: null,
-        },
-      ],
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [
+          {
+            code: "used-code",
+            note: null,
+            created_at: new Date("2026-08-20T00:00:00Z"),
+            used_at: new Date("2026-08-21T00:00:00Z"),
+            used_by_email: "friend@example.com",
+          },
+          {
+            code: "unused-code",
+            note: "spare",
+            created_at: new Date("2026-08-22T00:00:00Z"),
+            used_at: null,
+            used_by_email: null,
+          },
+        ],
+      }),
+    );
 
     const invites = await listInvites();
 

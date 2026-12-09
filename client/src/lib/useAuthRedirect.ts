@@ -1,13 +1,10 @@
-import type { Dispatch, SetStateAction } from 'react';
-import {
-  shouldRedirectToLogin,
-  redirectToLoginOrHome
-} from "./api";
+import type { Dispatch, SetStateAction } from "react";
+import { shouldRedirectToLogin, redirectToLoginOrHome } from "./api";
 
-type SetErrorType = Dispatch<SetStateAction<null|string>>
+type SetErrorType = Dispatch<SetStateAction<null | string>>;
 
-export function useAuthRedirect(setError:SetErrorType) {
-  return (err:unknown) => {
+export function useAuthRedirect(setError: SetErrorType) {
+  return (err: unknown) => {
     if (shouldRedirectToLogin(err)) {
       setError("Your session expired. Redirecting to sign in...");
       redirectToLoginOrHome();

@@ -115,7 +115,11 @@ export async function refreshAccessToken(args: {
 
   const json = (await resp.json()) as GoogleTokenResponse;
   const expires_at = Date.now() + Number(json.expires_in) * 1000;
-  return { access_token: String(json.access_token), expires_in: Number(json.expires_in), expires_at };
+  return {
+    access_token: String(json.access_token),
+    expires_in: Number(json.expires_in),
+    expires_at,
+  };
 }
 
 // revokes a refresh token at Google, ending the whole grant, not just this

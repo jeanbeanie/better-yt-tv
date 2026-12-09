@@ -40,25 +40,19 @@ async function fetchUploadsPlaylistId(args: {
 
   if (!resp.ok) {
     const text = await resp.text();
-    throw new Error(
-      `YouTube uploads playlist lookup failed: ${resp.status} ${text}`,
-    );
+    throw new Error(`YouTube uploads playlist lookup failed: ${resp.status} ${text}`);
   }
 
   const data = (await resp.json()) as YoutubeChannelsListResponse;
 
-  const uploadsPlaylistId =
-    data.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
+  const uploadsPlaylistId = data.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
 
   if (!uploadsPlaylistId) {
-    throw new Error(
-      `No uploads playlist found for channel ${args.channelId}`,
-    );
+    throw new Error(`No uploads playlist found for channel ${args.channelId}`);
   }
 
   return uploadsPlaylistId;
 }
-
 
 // Fetch recent uploaded videos from a channel's uploads playlist
 async function fetchRecentVideosFromUploadsPlaylist(args: {
@@ -86,9 +80,7 @@ async function fetchRecentVideosFromUploadsPlaylist(args: {
 
   if (!resp.ok) {
     const text = await resp.text();
-    throw new Error(
-      `YouTube uploads playlist videos fetch failed: ${resp.status} ${text}`,
-    );
+    throw new Error(`YouTube uploads playlist videos fetch failed: ${resp.status} ${text}`);
   }
 
   const data = (await resp.json()) as YoutubePlaylistItemsListResponse;
@@ -106,9 +98,7 @@ async function fetchRecentVideosFromUploadsPlaylist(args: {
 
       // Prefer higher quality thumbnails if available, and then fall back safely
       thumbUrl:
-        item.snippet?.thumbnails?.medium?.url ??
-        item.snippet?.thumbnails?.default?.url ??
-        null,
+        item.snippet?.thumbnails?.medium?.url ?? item.snippet?.thumbnails?.default?.url ?? null,
     }))
     .filter(
       // drop any items missing required fields to avoid storing broken records
@@ -165,13 +155,7 @@ export async function upsertVideosCache(videos: CachedVideo[]) {
             thumb_url = excluded.thumb_url,
             fetched_at = now()
       `,
-      [
-        video.videoId,
-        video.channelId,
-        video.title,
-        new Date(video.publishedAt),
-        video.thumbUrl,
-      ],
+      [video.videoId, video.channelId, video.title, new Date(video.publishedAt), video.thumbUrl],
     );
   }
 }

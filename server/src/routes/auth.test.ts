@@ -48,9 +48,8 @@ vi.mock("../auth/authRateLimit.js", () => ({
 }));
 
 const { pool } = await import("../db/pool.js");
-const { exchangeCodeForTokens, getGoogleUserFromIdToken, revokeGoogleToken } = await import(
-  "../auth/google.js"
-);
+const { exchangeCodeForTokens, getGoogleUserFromIdToken, revokeGoogleToken } =
+  await import("../auth/google.js");
 const { encryptRefreshToken, decryptRefreshToken } = await import("../auth/crypto.js");
 const { authRouter } = await import("./auth.js");
 
@@ -223,7 +222,9 @@ describe("POST /api/auth/logout", () => {
       mockQueryResult({ rows: [], rowCount: 0 }),
     );
 
-    const res = await request(buildApp()).post("/api/auth/logout").set("Cookie", "sid=stale-session");
+    const res = await request(buildApp())
+      .post("/api/auth/logout")
+      .set("Cookie", "sid=stale-session");
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true });
@@ -241,7 +242,9 @@ describe("GET /api/auth/callback", () => {
   });
 
   it("400s when Google reports an error", async () => {
-    const res = await request(buildApp()).get("/api/auth/callback").query({ error: "access_denied" });
+    const res = await request(buildApp())
+      .get("/api/auth/callback")
+      .query({ error: "access_denied" });
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: "access_denied" });
@@ -293,7 +296,10 @@ describe("GET /api/auth/callback", () => {
       expires_in: 3600,
       scope: "openid email",
     });
-    vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({ sub: "google-sub-1", email: "user@example.com" });
+    vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({
+      sub: "google-sub-1",
+      email: "user@example.com",
+    });
 
     const res = await request(buildApp())
       .get("/api/auth/callback")
@@ -321,7 +327,9 @@ describe("GET /api/auth/callback", () => {
       .mock.calls.find(([sql]) => String(sql).includes("insert into oauth_tokens"));
     expect(String(oauthTokenCall?.[0])).not.toContain("access_token");
     expect(oauthTokenCall?.[1]).toEqual(["user-1", expect.any(String), "openid email"]);
-    expect(poolCalls.some((sql) => sql.includes("update sessions") && sql.includes("user_id"))).toBe(true);
+    expect(
+      poolCalls.some((sql) => sql.includes("update sessions") && sql.includes("user_id")),
+    ).toBe(true);
     expect(poolCalls.some((sql) => sql.includes("insert into sessions"))).toBe(true);
 
     const sidCookie = getSetCookie(res, "sid");
@@ -340,7 +348,10 @@ describe("GET /api/auth/callback", () => {
       expires_in: 3600,
       scope: "openid email",
     });
-    vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({ sub: "google-sub-1", email: "user@example.com" });
+    vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({
+      sub: "google-sub-1",
+      email: "user@example.com",
+    });
 
     const res = await request(buildApp())
       .get("/api/auth/callback")
@@ -470,7 +481,9 @@ describe("GET /api/auth/whoami", () => {
       mockQueryResult({ rows: [], rowCount: 0 }),
     );
 
-    const res = await request(buildApp()).get("/api/auth/whoami").set("Cookie", "sid=stale-session");
+    const res = await request(buildApp())
+      .get("/api/auth/whoami")
+      .set("Cookie", "sid=stale-session");
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ user: null });

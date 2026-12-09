@@ -54,12 +54,7 @@ describe("FeedView", () => {
     const user = userEvent.setup();
 
     render(
-      <FeedView
-        items={[VIDEO_1]}
-        onSetWatched={onSetWatched}
-        emptyState={<div />}
-        storageKey=""
-      />,
+      <FeedView items={[VIDEO_1]} onSetWatched={onSetWatched} emptyState={<div />} storageKey="" />,
     );
 
     await screen.findAllByText("First Video");
@@ -73,12 +68,7 @@ describe("FeedView", () => {
     const user = userEvent.setup();
 
     render(
-      <FeedView
-        items={[VIDEO_2]}
-        onSetWatched={onSetWatched}
-        emptyState={<div />}
-        storageKey=""
-      />,
+      <FeedView items={[VIDEO_2]} onSetWatched={onSetWatched} emptyState={<div />} storageKey="" />,
     );
 
     await screen.findAllByText("Second Video");
@@ -89,12 +79,7 @@ describe("FeedView", () => {
 
   it("renders emptyState and no queue when there are no items", () => {
     render(
-      <FeedView
-        items={[]}
-        onSetWatched={vi.fn()}
-        emptyState={<p>Nothing here</p>}
-        storageKey=""
-      />,
+      <FeedView items={[]} onSetWatched={vi.fn()} emptyState={<p>Nothing here</p>} storageKey="" />,
     );
 
     expect(screen.getByText("Nothing here")).toBeInTheDocument();
@@ -266,12 +251,7 @@ describe("FeedView", () => {
     window.localStorage.setItem("betterYtTv.catchUpMode", "false");
 
     render(
-      <FeedView
-        items={[VIDEO_1]}
-        onSetWatched={vi.fn()}
-        emptyState={<div />}
-        storageKey=""
-      />,
+      <FeedView items={[VIDEO_1]} onSetWatched={vi.fn()} emptyState={<div />} storageKey="" />,
     );
 
     expect(await screen.findByLabelText(/catch-up mode/i)).not.toBeChecked();
@@ -281,12 +261,7 @@ describe("FeedView", () => {
     const user = userEvent.setup();
 
     render(
-      <FeedView
-        items={[VIDEO_1]}
-        onSetWatched={vi.fn()}
-        emptyState={<div />}
-        storageKey=""
-      />,
+      <FeedView items={[VIDEO_1]} onSetWatched={vi.fn()} emptyState={<div />} storageKey="" />,
     );
 
     await user.click(await screen.findByLabelText(/catch-up mode/i));
@@ -361,12 +336,7 @@ describe("FeedView demo storage keys", () => {
     const user = userEvent.setup();
 
     render(
-      <FeedView
-        items={[VIDEO_1]}
-        onSetWatched={vi.fn()}
-        emptyState={<div />}
-        storageKey=""
-      />,
+      <FeedView items={[VIDEO_1]} onSetWatched={vi.fn()} emptyState={<div />} storageKey="" />,
     );
 
     await user.click(await screen.findByLabelText(/catch-up mode/i));
@@ -401,12 +371,7 @@ describe("FeedView demo storage keys", () => {
     window.localStorage.setItem("betterYtTv.catchUpMode", "true");
 
     render(
-      <FeedView
-        items={[VIDEO_1]}
-        onSetWatched={vi.fn()}
-        emptyState={<div />}
-        storageKey=""
-      />,
+      <FeedView items={[VIDEO_1]} onSetWatched={vi.fn()} emptyState={<div />} storageKey="" />,
     );
 
     expect(await screen.findByLabelText(/catch-up mode/i)).not.toBeChecked();
@@ -432,8 +397,6 @@ describe("FeedView demo storage keys", () => {
         "true",
       ),
     );
-    expect(screen.getByRole("button", { name: "First Video" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    expect(screen.getByRole("button", { name: "First Video" })).not.toHaveAttribute("aria-current");
   });
 });

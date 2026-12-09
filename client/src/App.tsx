@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router-dom";
-import { getLoginUrl, getWhoAmI, hasInviteCode, logout, saveInviteCode, type User } from "./lib/api";
+import {
+  getLoginUrl,
+  getWhoAmI,
+  hasInviteCode,
+  logout,
+  saveInviteCode,
+  type User,
+} from "./lib/api";
 import { isNavigationAllowed } from "./lib/navigationGuard";
 import Button from "./components/Button";
 import GuardedLink from "./components/GuardedLink";
@@ -26,7 +33,6 @@ function getInitialTheme(): "light" | "dark" {
 }
 
 function App() {
-
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,22 +83,18 @@ function App() {
     if (invite) saveInviteCode(invite);
   }, []);
 
-
   return (
     <div className="layout">
       <header style={{ marginBottom: "2rem" }}>
         <nav style={{ display: "flex", gap: "1rem" }}>
-          
           <GuardedLink to="/">Home</GuardedLink>
-          {!loading && !user && hasInviteCode() &&
-            <a href={getLoginUrl()}>Login</a>
-          }
+          {!loading && !user && hasInviteCode() && <a href={getLoginUrl()}>Login</a>}
           {!loading && user && (
             <>
-            <GuardedLink to="/all">All</GuardedLink>
-            <GuardedLink to="/lists">Lists</GuardedLink>
-            <GuardedLink to="/live">Streams</GuardedLink>
-            <GuardedLink to="/settings">Settings</GuardedLink>
+              <GuardedLink to="/all">All</GuardedLink>
+              <GuardedLink to="/lists">Lists</GuardedLink>
+              <GuardedLink to="/live">Streams</GuardedLink>
+              <GuardedLink to="/settings">Settings</GuardedLink>
             </>
           )}
           <button
@@ -111,10 +113,10 @@ function App() {
         <Route path="/all" element={<AllPage />} />
         <Route path="/live" element={<LivePage />} />
         <Route path="/lists" element={<ListsPage />} />
-        <Route path="/changelog" element={<ChangelogPage />}/>
-        <Route path="/privacy" element={<PrivacyPage />}/>
-        <Route path="/terms" element={<TermsPage />}/>
-        <Route path="/admin" element={<AdminPage />}/>
+        <Route path="/changelog" element={<ChangelogPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         {/*  SETTINGS ROUTES */}
         <Route path="/settings" element={<SettingsLayout user={user} />}>
           <Route index element={<ChannelsSettingsPage />} />
@@ -124,20 +126,19 @@ function App() {
           <Route path="advanced" element={<AdvancedSettingsPage />} />
         </Route>
       </Routes>
-      
-      <hr style={{ borderColor: "var(--border)", marginTop:"3rem", opacity: ".3"}}/>
-      <div style={{ display: "flex", alignItems: "center", gap: "1rem", padding: "2rem 0 0"}}>
-      {!loading && user && (
-        <div>
-          <Button onClick={() => void handleLogout()}>Logout</Button>
-        </div>
-      )}
-      <GuardedLink to="/changelog">Changelog</GuardedLink>
-      <GuardedLink to="/privacy">Privacy</GuardedLink>
-      <GuardedLink to="/terms">Terms</GuardedLink>
+
+      <hr style={{ borderColor: "var(--border)", marginTop: "3rem", opacity: ".3" }} />
+      <div style={{ display: "flex", alignItems: "center", gap: "1rem", padding: "2rem 0 0" }}>
+        {!loading && user && (
+          <div>
+            <Button onClick={() => void handleLogout()}>Logout</Button>
+          </div>
+        )}
+        <GuardedLink to="/changelog">Changelog</GuardedLink>
+        <GuardedLink to="/privacy">Privacy</GuardedLink>
+        <GuardedLink to="/terms">Terms</GuardedLink>
       </div>
       <AppCredit />
-
     </div>
   );
 }

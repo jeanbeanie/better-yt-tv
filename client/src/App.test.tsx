@@ -33,9 +33,7 @@ describe("theme toggle", () => {
 
     renderApp();
 
-    expect(
-      await screen.findByRole("button", { name: "Switch to light mode" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 

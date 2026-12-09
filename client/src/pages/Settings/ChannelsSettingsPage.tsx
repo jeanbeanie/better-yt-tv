@@ -6,7 +6,7 @@ import {
   refreshAllCache,
   syncSubscriptions,
   redirectToLoginOrHome,
-  shouldRedirectToLogin
+  shouldRedirectToLogin,
 } from "../../lib/api";
 import ErrorText from "../../components/ErrorText";
 import MutedText from "../../components/MutedText";
@@ -17,7 +17,6 @@ import TextField from "../../components/TextField";
 import Thumbnail from "../../components/Thumbnail";
 import Spinner from "../../components/Spinner";
 import InfoBanner from "../../components/InfoBanner";
-
 
 type ChannelItem = {
   channelId: string;
@@ -34,7 +33,7 @@ type SavingMap = Record<string, boolean>;
 type BulkPreferenceState = {
   checked: boolean;
   indeterminate: boolean;
-}
+};
 
 type RefreshResult = {
   ok: boolean;
@@ -105,10 +104,10 @@ export default function ChannelsSettingsPage() {
 
   // track which individual channel row is saving for UI disabling
   const [savingByChannelId, setSavingByChannelId] = useState<SavingMap>({});
-  
+
   // BULK SETTINGS
   const [bulkSaving, setBulkSaving] = useState(false);
-  
+
   // Derive the aggregate state for each bulk checkbox from the loaded channel rows
   const bulkAllState = useMemo(
     () => getBulkPreferenceState(channels, (channel) => channel.enabledAll),
@@ -130,7 +129,6 @@ export default function ChannelsSettingsPage() {
   const allCheckboxRef = useRef<HTMLInputElement | null>(null);
   const liveCheckboxRef = useRef<HTMLInputElement | null>(null);
   const shortsCheckboxRef = useRef<HTMLInputElement | null>(null);
-
 
   // Derive the visual state of a bulk checkbox from all channel row values
   // - checked = every row is true
@@ -170,11 +168,7 @@ export default function ChannelsSettingsPage() {
     if (shortsCheckboxRef.current) {
       shortsCheckboxRef.current.indeterminate = bulkShortsState.indeterminate;
     }
-  }, [
-    bulkAllState.indeterminate,
-    bulkLiveState.indeterminate,
-    bulkShortsState.indeterminate,
-  ]);
+  }, [bulkAllState.indeterminate, bulkLiveState.indeterminate, bulkShortsState.indeterminate]);
 
   async function loadChannels() {
     try {
@@ -185,9 +179,7 @@ export default function ChannelsSettingsPage() {
       setChannels(data.channels ?? []);
     } catch (err) {
       if (redirectIfAuthError(err)) return;
-      setError(
-        err instanceof Error ? err.message : "Failed to load channel settings",
-      );
+      setError(err instanceof Error ? err.message : "Failed to load channel settings");
     } finally {
       setLoading(false);
     }
@@ -196,7 +188,6 @@ export default function ChannelsSettingsPage() {
   useEffect(() => {
     void loadChannels();
   }, []);
-
 
   // HANDLER FUNCTIONS
 
@@ -216,9 +207,7 @@ export default function ChannelsSettingsPage() {
       setRefreshResult(result);
     } catch (err) {
       if (redirectIfAuthError(err)) return;
-      setError(
-        err instanceof Error ? err.message : "Failed to refresh feed",
-      );
+      setError(err instanceof Error ? err.message : "Failed to refresh feed");
     } finally {
       clearTimeout(longTimer);
       setRefreshing(false);
@@ -243,14 +232,11 @@ export default function ChannelsSettingsPage() {
       await loadChannels();
     } catch (err) {
       if (redirectIfAuthError(err)) return;
-      setError(
-        err instanceof Error ? err.message : "Failed to sync subscriptions",
-      );
+      setError(err instanceof Error ? err.message : "Failed to sync subscriptions");
     } finally {
       setSyncing(false);
     }
   }
-
 
   async function handleToggle(
     channelId: string,
@@ -270,10 +256,8 @@ export default function ChannelsSettingsPage() {
     // then optimistically update the UI immediately => flow feels uninterrupted when updating
     setChannels((currentChannels) =>
       currentChannels.map((channel) =>
-        // target passed in channelId and apply passed in updates                 
-        channel.channelId === channelId
-          ? { ...channel, ...updates }
-          : channel,
+        // target passed in channelId and apply passed in updates
+        channel.channelId === channelId ? { ...channel, ...updates } : channel,
       ),
     );
 
@@ -290,14 +274,10 @@ export default function ChannelsSettingsPage() {
       await updateChannel(channelId, updates);
     } catch (err) {
       // If the save fails, restore previous UI state
-      setChannels((current) =>
-        current.map((c) => (c.channelId === channelId ? previousRow : c)),
-      );
+      setChannels((current) => current.map((c) => (c.channelId === channelId ? previousRow : c)));
 
       if (redirectIfAuthError(err)) return;
-      setError(
-        err instanceof Error ? err.message : "Failed to save channel settings",
-      );
+      setError(err instanceof Error ? err.message : "Failed to save channel settings");
     } finally {
       // Clear the row's currently saving state for both success/failure
       setSavingByChannelId((current) => ({
@@ -305,7 +285,6 @@ export default function ChannelsSettingsPage() {
         [channelId]: false,
       }));
     }
-
   }
 
   async function handleBulkToggle(updates: {
@@ -344,9 +323,7 @@ export default function ChannelsSettingsPage() {
       setChannels(previousChannels);
 
       if (redirectIfAuthError(err)) return;
-      setError(
-        err instanceof Error ? err.message : "Failed to save bulk channel settings",
-      );
+      setError(err instanceof Error ? err.message : "Failed to save bulk channel settings");
     } finally {
       setBulkSaving(false);
     }
@@ -355,7 +332,7 @@ export default function ChannelsSettingsPage() {
   // check state, if any individual row is saving, disable bulk toggles to avoid overlapping mutations
   const anyRowSaving = Object.values(savingByChannelId).some(Boolean);
 
-  return(
+  return (
     <div style={{ display: "grid", gap: "1rem" }}>
       <header>
         <MutedText>
@@ -367,66 +344,68 @@ export default function ChannelsSettingsPage() {
 
       {error && <ErrorText>{error}</ErrorText>}
 
-    <section
-      style={{
-        display: "grid",
-        gap: "0.75rem",
-        border: "1px solid #333",
-        borderRadius: "12px",
-        padding: "1rem",
-      }}
-    >
-      <div style={{ display:"flex", gap:"1rem"}}>
-        YouTube Actions:
-        <div style={{ display: "flex", flex: 1, gap: "1rem", justifyContent: "center" }}>
-          <Button
-            type="button"
-            className={!loading && channels.length === 0 ? "button-glow" : undefined}
-            title="Import/update your subscriptions from YouTube."
-            disabled={syncing || refreshing || bulkSaving || anyRowSaving}
-            onClick={() => void handleSyncSubscriptions()}
-          >
-            {syncing && <span className="spinner" aria-hidden="true" style={{ marginRight: "0.5rem" }} />}
-            {syncing ? "Syncing..." : "Sync Subscriptions"}
-          </Button>
+      <section
+        style={{
+          display: "grid",
+          gap: "0.75rem",
+          border: "1px solid #333",
+          borderRadius: "12px",
+          padding: "1rem",
+        }}
+      >
+        <div style={{ display: "flex", gap: "1rem" }}>
+          YouTube Actions:
+          <div style={{ display: "flex", flex: 1, gap: "1rem", justifyContent: "center" }}>
+            <Button
+              type="button"
+              className={!loading && channels.length === 0 ? "button-glow" : undefined}
+              title="Import/update your subscriptions from YouTube."
+              disabled={syncing || refreshing || bulkSaving || anyRowSaving}
+              onClick={() => void handleSyncSubscriptions()}
+            >
+              {syncing && (
+                <span className="spinner" aria-hidden="true" style={{ marginRight: "0.5rem" }} />
+              )}
+              {syncing ? "Syncing..." : "Sync Subscriptions"}
+            </Button>
 
-          <Button
-            type="button"
-            title="Feed automatically refreshes as you use the site. Click here if you need to manually refresh cached uploads for your subscribed channels."
-            disabled={refreshing || syncing || bulkSaving || anyRowSaving}
-            onClick={() => void handleRefreshFeed()}
-          >
-            {refreshing && <span className="spinner" aria-hidden="true" style={{ marginRight: "0.5rem" }} />}
-            {refreshing
-              ? refreshTakingLong
-                ? "Still refreshing...I promise it isn't stuck!"
-                : "Refreshing..."
-              : "Manually Refresh Feed"}
-          </Button>
+            <Button
+              type="button"
+              title="Feed automatically refreshes as you use the site. Click here if you need to manually refresh cached uploads for your subscribed channels."
+              disabled={refreshing || syncing || bulkSaving || anyRowSaving}
+              onClick={() => void handleRefreshFeed()}
+            >
+              {refreshing && (
+                <span className="spinner" aria-hidden="true" style={{ marginRight: "0.5rem" }} />
+              )}
+              {refreshing
+                ? refreshTakingLong
+                  ? "Still refreshing...I promise it isn't stuck!"
+                  : "Refreshing..."
+                : "Manually Refresh Feed"}
+            </Button>
+          </div>
         </div>
-      </div>
 
+        {refreshResult && (
+          <MutedText>
+            Refreshed {refreshResult.refreshedChannels} channel
+            {refreshResult.refreshedChannels === 1 ? "" : "s"}
+            {typeof refreshResult.skippedChannels === "number"
+              ? `, skipped ${refreshResult.skippedChannels}`
+              : ""}
+            , cached {refreshResult.cachedVideos} video
+            {refreshResult.cachedVideos === 1 ? "" : "s"}.
+          </MutedText>
+        )}
 
-      {refreshResult && (
-        <MutedText>
-          Refreshed {refreshResult.refreshedChannels} channel
-          {refreshResult.refreshedChannels === 1 ? "" : "s"}
-          {typeof refreshResult.skippedChannels === "number"
-            ? `, skipped ${refreshResult.skippedChannels}`
-            : ""}
-          , cached {refreshResult.cachedVideos} video
-          {refreshResult.cachedVideos === 1 ? "" : "s"}.
-        </MutedText>
-      )}
-
-      {syncResult && (
-        <MutedText>
-          Synced {syncResult.syncedCount} channel
-          {syncResult.syncedCount === 1 ? "" : "s"}.
-        </MutedText>
-      )}
-    </section>
-
+        {syncResult && (
+          <MutedText>
+            Synced {syncResult.syncedCount} channel
+            {syncResult.syncedCount === 1 ? "" : "s"}.
+          </MutedText>
+        )}
+      </section>
 
       <CheckboxGroup
         legend="Bulk channel settings, affects all channels"
@@ -446,9 +425,7 @@ export default function ChannelsSettingsPage() {
           ref={allCheckboxRef}
           checked={bulkAllState.checked}
           disabled={bulkSaving || anyRowSaving || syncing || loading || channels.length === 0}
-          onChange={(event) =>
-            void handleBulkToggle({ enabledAll: event.target.checked })
-          }
+          onChange={(event) => void handleBulkToggle({ enabledAll: event.target.checked })}
         >
           Include in All
         </CheckboxLabel>
@@ -457,9 +434,7 @@ export default function ChannelsSettingsPage() {
           ref={liveCheckboxRef}
           checked={bulkLiveState.checked}
           disabled={bulkSaving || anyRowSaving || syncing || loading || channels.length === 0}
-          onChange={(event) =>
-            void handleBulkToggle({ enabledLive: event.target.checked })
-          }
+          onChange={(event) => void handleBulkToggle({ enabledLive: event.target.checked })}
         >
           Include in Live
         </CheckboxLabel>
@@ -468,9 +443,7 @@ export default function ChannelsSettingsPage() {
           ref={shortsCheckboxRef}
           checked={bulkShortsState.checked}
           disabled={bulkSaving || anyRowSaving || syncing || loading || channels.length === 0}
-          onChange={(event) =>
-            void handleBulkToggle({ excludedShorts: event.target.checked })
-          }
+          onChange={(event) => void handleBulkToggle({ excludedShorts: event.target.checked })}
         >
           Exclude Shorts
         </CheckboxLabel>
@@ -478,7 +451,8 @@ export default function ChannelsSettingsPage() {
 
       {!loading && !error && channels.length === 0 && (
         <InfoBanner>
-          ↑ No synced channels yet: click <strong>Sync Subscriptions</strong> above to import your YouTube subscriptions and get started.
+          ↑ No synced channels yet: click <strong>Sync Subscriptions</strong> above to import your
+          YouTube subscriptions and get started.
         </InfoBanner>
       )}
 
@@ -525,7 +499,7 @@ export default function ChannelsSettingsPage() {
                     display: "flex",
                     gap: "0.75rem",
                     alignItems: "center",
-                    flex: "1 1 16rem"
+                    flex: "1 1 16rem",
                   }}
                 >
                   <Thumbnail
@@ -599,7 +573,6 @@ export default function ChannelsSettingsPage() {
                     Exclude Shorts from All
                   </CheckboxLabel>
                 </CheckboxGroup>
-
               </article>
             );
           })}

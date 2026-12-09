@@ -25,7 +25,7 @@ const EnvSchema = z.object({
   YOUTUBE_CACHE_TTL_MINUTES: z.coerce.number().int().positive().default(240),
   YOUTUBE_LIVE_CACHE_TTL_MINUTES: z.coerce.number().int().positive().default(3),
 
-  CLIENT_ORIGIN: z.string().url().default("http://localhost:5173")
+  CLIENT_ORIGIN: z.string().url().default("http://localhost:5173"),
 });
 
 const parsedEnv = EnvSchema.parse(process.env);

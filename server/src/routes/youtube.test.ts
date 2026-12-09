@@ -90,20 +90,23 @@ function buildApp() {
   return app;
 }
 
-function mockSubscriptionsFetch(items: Array<{ channelId: string; title: string; thumbUrl: string | null }>) {
-  global.fetch = vi.fn(async () =>
-    new Response(
-      JSON.stringify({
-        items: items.map((item) => ({
-          snippet: {
-            resourceId: { channelId: item.channelId },
-            title: item.title,
-            thumbnails: item.thumbUrl ? { medium: { url: item.thumbUrl } } : {},
-          },
-        })),
-      }),
-      { status: 200 },
-    ),
+function mockSubscriptionsFetch(
+  items: Array<{ channelId: string; title: string; thumbUrl: string | null }>,
+) {
+  global.fetch = vi.fn(
+    async () =>
+      new Response(
+        JSON.stringify({
+          items: items.map((item) => ({
+            snippet: {
+              resourceId: { channelId: item.channelId },
+              title: item.title,
+              thumbnails: item.thumbUrl ? { medium: { url: item.thumbUrl } } : {},
+            },
+          })),
+        }),
+        { status: 200 },
+      ),
   ) as unknown as typeof fetch;
 }
 
@@ -128,9 +131,7 @@ function mockPagedSubscriptionsFetch(pages: Array<Array<{ channelId: string; tit
 // getGoogleAccessToken always looks up oauth_tokens first, regardless of
 // what the sync insert itself does, stub that lookup so tests can focus
 // on the subscriptions/preferences insert in isolation
-function mockOauthTokenLookup(
-  onSyncInsert: (params: unknown[]) => Promise<QueryResult>,
-) {
+function mockOauthTokenLookup(onSyncInsert: (params: unknown[]) => Promise<QueryResult>) {
   mockedQuery(vi.mocked(pool.query)).mockImplementation(async (sql, params) => {
     if (sql.includes("oauth_tokens")) {
       return mockQueryResult({
@@ -362,7 +363,13 @@ describe("POST /api/youtube/refresh-all-cache", () => {
     }));
     vi.mocked(fetchRecentVideosForChannel).mockResolvedValue({
       videos: [
-        { videoId: "v1", channelId: "chan1", title: "t", publishedAt: "2026-01-01", thumbUrl: null },
+        {
+          videoId: "v1",
+          channelId: "chan1",
+          title: "t",
+          publishedAt: "2026-01-01",
+          thumbUrl: null,
+        },
       ],
       uploadsPlaylistId: "UUchan1",
     });
@@ -400,7 +407,13 @@ describe("POST /api/youtube/refresh-all-cache", () => {
       }
       return {
         videos: [
-          { videoId: "v2", channelId: "chan2", title: "t", publishedAt: "2026-01-01", thumbUrl: null },
+          {
+            videoId: "v2",
+            channelId: "chan2",
+            title: "t",
+            publishedAt: "2026-01-01",
+            thumbUrl: null,
+          },
         ],
         uploadsPlaylistId: "UUchan2",
       };
@@ -446,7 +459,9 @@ describe("POST /api/youtube/refresh-all-cache", () => {
       userId: "test-user-id",
       requestGroupId: expect.any(String),
     });
-    expect(secondCallArgs.quotaContext?.requestGroupId).toBe(firstCallArgs.quotaContext?.requestGroupId);
+    expect(secondCallArgs.quotaContext?.requestGroupId).toBe(
+      firstCallArgs.quotaContext?.requestGroupId,
+    );
   });
 
   it("records action as refresh-all-cache:manual when the request body says manual", async () => {
@@ -529,7 +544,11 @@ describe("POST /api/youtube/refresh-live", () => {
     vi.mocked(classifyVideos).mockReset();
     vi.mocked(markLiveChannelsChecked).mockReset();
     vi.mocked(fetchRssIdsForChannels).mockReset();
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: [], failedChannels: 0 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: [],
+      failedChannels: 0,
+    });
     vi.mocked(revokeSessionAndTokens).mockReset();
   });
 
@@ -545,7 +564,14 @@ describe("POST /api/youtube/refresh-live", () => {
       .set("Cookie", "sid=fake-session");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, refreshPaused: true, checkedChannels: 0, rssAttemptedChannels: 0, rssFailedChannels: 0, classifiedVideos: 0 });
+    expect(res.body).toEqual({
+      ok: true,
+      refreshPaused: true,
+      checkedChannels: 0,
+      rssAttemptedChannels: 0,
+      rssFailedChannels: 0,
+      classifiedVideos: 0,
+    });
     expect(pool.query).not.toHaveBeenCalled();
     expect(getDueLiveChannels).not.toHaveBeenCalled();
     expect(findVideoIdsToClassify).not.toHaveBeenCalled();
@@ -562,7 +588,14 @@ describe("POST /api/youtube/refresh-live", () => {
       .set("Cookie", "sid=fake-session");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, refreshPaused: false, checkedChannels: 0, rssAttemptedChannels: 0, rssFailedChannels: 0, classifiedVideos: 0 });
+    expect(res.body).toEqual({
+      ok: true,
+      refreshPaused: false,
+      checkedChannels: 0,
+      rssAttemptedChannels: 0,
+      rssFailedChannels: 0,
+      classifiedVideos: 0,
+    });
     expect(findVideoIdsToClassify).not.toHaveBeenCalled();
     expect(refreshAccessToken).not.toHaveBeenCalled();
     expect(markLiveChannelsChecked).not.toHaveBeenCalled();
@@ -571,7 +604,11 @@ describe("POST /api/youtube/refresh-live", () => {
   it("fetches one access token, classifies the ids, and marks the due channels checked", async () => {
     mockLiveChannelsQuery(["chan1", "chan2"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1"]);
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: ["chan1"], failedChannels: 0 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: ["chan1"],
+      failedChannels: 0,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue(["vid1", "vid2"]);
     vi.mocked(classifyVideos).mockResolvedValue(2);
 
@@ -580,7 +617,14 @@ describe("POST /api/youtube/refresh-live", () => {
       .set("Cookie", "sid=fake-session");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, refreshPaused: false, checkedChannels: 1, rssAttemptedChannels: 1, rssFailedChannels: 0, classifiedVideos: 2 });
+    expect(res.body).toEqual({
+      ok: true,
+      refreshPaused: false,
+      checkedChannels: 1,
+      rssAttemptedChannels: 1,
+      rssFailedChannels: 0,
+      classifiedVideos: 2,
+    });
     expect(findVideoIdsToClassify).toHaveBeenCalledWith(["chan1"], [], 1000);
     expect(refreshAccessToken).toHaveBeenCalledTimes(1);
     expect(classifyVideos).toHaveBeenCalledWith({
@@ -598,7 +642,11 @@ describe("POST /api/youtube/refresh-live", () => {
   it("marks due channels checked without fetching a token when no ids need classifying", async () => {
     mockLiveChannelsQuery(["chan1"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1"]);
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: ["chan1"], failedChannels: 0 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: ["chan1"],
+      failedChannels: 0,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue([]);
 
     const res = await request(buildApp())
@@ -606,7 +654,14 @@ describe("POST /api/youtube/refresh-live", () => {
       .set("Cookie", "sid=fake-session");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, refreshPaused: false, checkedChannels: 1, rssAttemptedChannels: 1, rssFailedChannels: 0, classifiedVideos: 0 });
+    expect(res.body).toEqual({
+      ok: true,
+      refreshPaused: false,
+      checkedChannels: 1,
+      rssAttemptedChannels: 1,
+      rssFailedChannels: 0,
+      classifiedVideos: 0,
+    });
     expect(refreshAccessToken).not.toHaveBeenCalled();
     expect(classifyVideos).not.toHaveBeenCalled();
     expect(markLiveChannelsChecked).toHaveBeenCalledWith(["chan1"]);
@@ -618,9 +673,7 @@ describe("POST /api/youtube/refresh-live", () => {
   it("selects enabled_live with a left join to channel_preferences", async () => {
     mockLiveChannelsQuery([]);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     const call = mockedQuery(vi.mocked(pool.query)).mock.calls.find(([sql]) =>
       sql.includes("from user_subscriptions us"),
@@ -638,9 +691,7 @@ describe("POST /api/youtube/refresh-live", () => {
     mockLiveChannelsQuery(["chan1", "chan2"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue([]);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     // the assertion below only proves the live ttl is used when the two values differ
     expect(env.YOUTUBE_LIVE_CACHE_TTL_MINUTES).not.toBe(env.YOUTUBE_CACHE_TTL_MINUTES);
@@ -654,7 +705,9 @@ describe("POST /api/youtube/refresh-live", () => {
     mockLiveChannelsQuery(["chan1"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1"]);
     vi.mocked(findVideoIdsToClassify).mockResolvedValue(["vid1"]);
-    vi.mocked(classifyVideos).mockRejectedValue(new Error("YouTube video details fetch failed: 500 boom"));
+    vi.mocked(classifyVideos).mockRejectedValue(
+      new Error("YouTube video details fetch failed: 500 boom"),
+    );
 
     const res = await request(buildApp())
       .post("/api/youtube/refresh-live")
@@ -668,7 +721,9 @@ describe("POST /api/youtube/refresh-live", () => {
     mockLiveChannelsQuery(["chan1"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1"]);
     vi.mocked(findVideoIdsToClassify).mockResolvedValue(["vid1"]);
-    vi.mocked(refreshAccessToken).mockRejectedValueOnce(new Error("Refresh failed: 400 invalid_grant"));
+    vi.mocked(refreshAccessToken).mockRejectedValueOnce(
+      new Error("Refresh failed: 400 invalid_grant"),
+    );
 
     const res = await request(buildApp())
       .post("/api/youtube/refresh-live")
@@ -684,12 +739,14 @@ describe("POST /api/youtube/refresh-live", () => {
   it("passes the rss ids, due channels and max ids to findVideoIdsToClassify", async () => {
     mockLiveChannelsQuery(["chan1", "chan2"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1"]);
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: ["rssVid1"], attemptedChannelIds: ["chan1"], failedChannels: 0 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: ["rssVid1"],
+      attemptedChannelIds: ["chan1"],
+      failedChannels: 0,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue([]);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     expect(fetchRssIdsForChannels).toHaveBeenCalledWith(["chan1"]);
     expect(findVideoIdsToClassify).toHaveBeenCalledWith(["chan1"], ["rssVid1"], 1000);
@@ -698,7 +755,11 @@ describe("POST /api/youtube/refresh-live", () => {
   it("reports the rss attempted and failed counts from the helper in the response", async () => {
     mockLiveChannelsQuery(["chan1"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1", "chan2", "chan3"]);
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: ["chan1", "chan2"], failedChannels: 1 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: ["chan1", "chan2"],
+      failedChannels: 1,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue([]);
 
     const res = await request(buildApp())
@@ -706,13 +767,24 @@ describe("POST /api/youtube/refresh-live", () => {
       .set("Cookie", "sid=fake-session");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, refreshPaused: false, checkedChannels: 2, rssAttemptedChannels: 2, rssFailedChannels: 1, classifiedVideos: 0 });
+    expect(res.body).toEqual({
+      ok: true,
+      refreshPaused: false,
+      checkedChannels: 2,
+      rssAttemptedChannels: 2,
+      rssFailedChannels: 1,
+      classifiedVideos: 0,
+    });
   });
 
   it("still classifies cached ids and marks only the attempted channels checked when every rss fetch failed", async () => {
     mockLiveChannelsQuery(["chan1", "chan2"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1", "chan2"]);
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: ["chan1", "chan2"], failedChannels: 2 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: ["chan1", "chan2"],
+      failedChannels: 2,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue(["cachedVid"]);
     vi.mocked(classifyVideos).mockResolvedValue(1);
 
@@ -721,8 +793,17 @@ describe("POST /api/youtube/refresh-live", () => {
       .set("Cookie", "sid=fake-session");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, refreshPaused: false, checkedChannels: 2, rssAttemptedChannels: 2, rssFailedChannels: 2, classifiedVideos: 1 });
-    expect(classifyVideos).toHaveBeenCalledWith(expect.objectContaining({ videoIds: ["cachedVid"] }));
+    expect(res.body).toEqual({
+      ok: true,
+      refreshPaused: false,
+      checkedChannels: 2,
+      rssAttemptedChannels: 2,
+      rssFailedChannels: 2,
+      classifiedVideos: 1,
+    });
+    expect(classifyVideos).toHaveBeenCalledWith(
+      expect.objectContaining({ videoIds: ["cachedVid"] }),
+    );
     expect(markLiveChannelsChecked).toHaveBeenCalledWith(["chan1", "chan2"]);
   });
 
@@ -730,9 +811,7 @@ describe("POST /api/youtube/refresh-live", () => {
     mockLiveChannelsQuery(["chan1"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue([]);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     expect(fetchRssIdsForChannels).not.toHaveBeenCalled();
   });
@@ -740,9 +819,7 @@ describe("POST /api/youtube/refresh-live", () => {
   it("does not call the rss helper when no channel has live enabled", async () => {
     mockLiveChannelsQuery([]);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     expect(fetchRssIdsForChannels).not.toHaveBeenCalled();
   });
@@ -752,9 +829,7 @@ describe("POST /api/youtube/refresh-live", () => {
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan2"]);
     vi.mocked(findVideoIdsToClassify).mockResolvedValue([]);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     expect(fetchRssIdsForChannels).toHaveBeenCalledWith(["chan2"]);
   });
@@ -762,14 +837,20 @@ describe("POST /api/youtube/refresh-live", () => {
   it("marks only the rss attempted channels checked and classifies against all due channels", async () => {
     mockLiveChannelsQuery(["chan1", "chan2", "chan3", "chan4"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1", "chan2", "chan3", "chan4"]);
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: ["chan1", "chan2"], failedChannels: 0 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: ["chan1", "chan2"],
+      failedChannels: 0,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue([]);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
-    expect(findVideoIdsToClassify).toHaveBeenCalledWith(["chan1", "chan2", "chan3", "chan4"], [], 1000);
+    expect(findVideoIdsToClassify).toHaveBeenCalledWith(
+      ["chan1", "chan2", "chan3", "chan4"],
+      [],
+      1000,
+    );
     expect(markLiveChannelsChecked).toHaveBeenCalledWith(["chan1", "chan2"]);
   });
 
@@ -780,16 +861,16 @@ describe("POST /api/youtube/refresh-live", () => {
       await gate;
       return ["chan1"];
     });
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: ["chan1"], failedChannels: 0 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: ["chan1"],
+      failedChannels: 0,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue([]);
 
     const app = buildApp();
-    const first = request(app)
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
-    const second = request(app)
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    const first = request(app).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
+    const second = request(app).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
     const responses = Promise.all([first, second]);
 
     // no hook marks handler arrival and supertest I/O is real, so a short wait is the only signal
@@ -808,12 +889,8 @@ describe("POST /api/youtube/refresh-live", () => {
     mockLiveChannelsQuery(["chan1"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue([]);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     expect(getDueLiveChannels).toHaveBeenCalledTimes(2);
   });
@@ -821,7 +898,11 @@ describe("POST /api/youtube/refresh-live", () => {
   it("clears the guard after a failed run so the next request runs again", async () => {
     mockLiveChannelsQuery(["chan1"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1"]);
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: ["chan1"], failedChannels: 0 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: ["chan1"],
+      failedChannels: 0,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue(["vid1"]);
     vi.mocked(classifyVideos)
       .mockRejectedValueOnce(new Error("YouTube video details fetch failed: 500 boom"))
@@ -846,7 +927,11 @@ describe("POST /api/youtube/refresh-live", () => {
       { channel_id: "B", enabled_live: false },
     ]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["A"]);
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: ["A"], failedChannels: 0 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: ["A"],
+      failedChannels: 0,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue([]);
     vi.mocked(findUpcomingVideoIds).mockResolvedValue(["up1"]);
     vi.mocked(classifyVideos).mockResolvedValue(1);
@@ -873,26 +958,28 @@ describe("POST /api/youtube/refresh-live", () => {
     vi.mocked(findVideoIdsToClassify).mockResolvedValue(["d1"]);
     vi.mocked(classifyVideos).mockResolvedValue(101);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     expect(findUpcomingVideoIds).toHaveBeenCalledWith(["B"], 100);
     expect(findVideoIdsToClassify).toHaveBeenCalledWith(["A"], [], 900);
-    expect(classifyVideos).toHaveBeenCalledWith(expect.objectContaining({
-      videoIds: [...upcoming, "d1"],
-    }));
+    expect(classifyVideos).toHaveBeenCalledWith(
+      expect.objectContaining({
+        videoIds: [...upcoming, "d1"],
+      }),
+    );
   });
 
   it("does not recheck upcoming rows when every channel has live turned on", async () => {
     mockLiveChannelsQuery(["chan1", "chan2"]);
     vi.mocked(getDueLiveChannels).mockResolvedValue(["chan1", "chan2"]);
-    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({ videoIds: [], attemptedChannelIds: ["chan1", "chan2"], failedChannels: 0 });
+    vi.mocked(fetchRssIdsForChannels).mockResolvedValue({
+      videoIds: [],
+      attemptedChannelIds: ["chan1", "chan2"],
+      failedChannels: 0,
+    });
     vi.mocked(findVideoIdsToClassify).mockResolvedValue([]);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     expect(findUpcomingVideoIds).not.toHaveBeenCalled();
   });
@@ -907,14 +994,14 @@ describe("POST /api/youtube/refresh-live", () => {
     vi.mocked(findVideoIdsToClassify).mockResolvedValue(["d1"]);
     vi.mocked(classifyVideos).mockResolvedValue(4);
 
-    await request(buildApp())
-      .post("/api/youtube/refresh-live")
-      .set("Cookie", "sid=fake-session");
+    await request(buildApp()).post("/api/youtube/refresh-live").set("Cookie", "sid=fake-session");
 
     expect(findVideoIdsToClassify).toHaveBeenCalledWith(["A"], [], 997);
-    expect(classifyVideos).toHaveBeenCalledWith(expect.objectContaining({
-      videoIds: ["u1", "u2", "u3", "d1"],
-    }));
+    expect(classifyVideos).toHaveBeenCalledWith(
+      expect.objectContaining({
+        videoIds: ["u1", "u2", "u3", "d1"],
+      }),
+    );
   });
 
   it("rechecks only upcoming ids for channels with live turned off without the due path or rss pass", async () => {
@@ -927,7 +1014,14 @@ describe("POST /api/youtube/refresh-live", () => {
       .set("Cookie", "sid=fake-session");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, refreshPaused: false, checkedChannels: 0, rssAttemptedChannels: 0, rssFailedChannels: 0, classifiedVideos: 2 });
+    expect(res.body).toEqual({
+      ok: true,
+      refreshPaused: false,
+      checkedChannels: 0,
+      rssAttemptedChannels: 0,
+      rssFailedChannels: 0,
+      classifiedVideos: 2,
+    });
     expect(getDueLiveChannels).not.toHaveBeenCalled();
     expect(fetchRssIdsForChannels).not.toHaveBeenCalled();
     expect(findVideoIdsToClassify).not.toHaveBeenCalled();
@@ -952,7 +1046,14 @@ describe("POST /api/youtube/refresh-live", () => {
       .set("Cookie", "sid=fake-session");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, refreshPaused: false, checkedChannels: 0, rssAttemptedChannels: 0, rssFailedChannels: 0, classifiedVideos: 0 });
+    expect(res.body).toEqual({
+      ok: true,
+      refreshPaused: false,
+      checkedChannels: 0,
+      rssAttemptedChannels: 0,
+      rssFailedChannels: 0,
+      classifiedVideos: 0,
+    });
     expect(refreshAccessToken).not.toHaveBeenCalled();
     expect(classifyVideos).not.toHaveBeenCalled();
   });
@@ -965,7 +1066,14 @@ describe("POST /api/youtube/refresh-live", () => {
       .set("Cookie", "sid=fake-session");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, refreshPaused: false, checkedChannels: 0, rssAttemptedChannels: 0, rssFailedChannels: 0, classifiedVideos: 0 });
+    expect(res.body).toEqual({
+      ok: true,
+      refreshPaused: false,
+      checkedChannels: 0,
+      rssAttemptedChannels: 0,
+      rssFailedChannels: 0,
+      classifiedVideos: 0,
+    });
     expect(getDueLiveChannels).not.toHaveBeenCalled();
     expect(findUpcomingVideoIds).not.toHaveBeenCalled();
     expect(fetchRssIdsForChannels).not.toHaveBeenCalled();
@@ -975,7 +1083,9 @@ describe("POST /api/youtube/refresh-live", () => {
   it("responds 500 and does not mark channels checked when upcoming-only classification throws", async () => {
     mockLiveRowsQuery([{ channel_id: "B", enabled_live: false }]);
     vi.mocked(findUpcomingVideoIds).mockResolvedValue(["u1"]);
-    vi.mocked(classifyVideos).mockRejectedValue(new Error("YouTube video details fetch failed: 500 boom"));
+    vi.mocked(classifyVideos).mockRejectedValue(
+      new Error("YouTube video details fetch failed: 500 boom"),
+    );
 
     const res = await request(buildApp())
       .post("/api/youtube/refresh-live")

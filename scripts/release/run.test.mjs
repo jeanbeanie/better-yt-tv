@@ -16,7 +16,13 @@ const PACKAGE_TEXT = [
 const CHANGELOG_TEXT = ["## 2026-11-24", "", "- Added a new thing", "- Fixed a bug", ""].join("\n");
 
 // fake repo: in memory files, canned git state, git calls checked by the read only allowlist
-function setup({ branch = "release/next", status = "", tags = [], files = {}, date = "2026-11-24" } = {}) {
+function setup({
+  branch = "release/next",
+  status = "",
+  tags = [],
+  files = {},
+  date = "2026-11-24",
+} = {}) {
   const store = new Map([
     [PACKAGE_PATH, PACKAGE_TEXT],
     [CHANGELOG_PATH, CHANGELOG_TEXT],
@@ -83,13 +89,19 @@ describe("release refusals", () => {
   });
 
   it("refuses a first release whose changelog already has the marker", () => {
-    const env = setup({ tags: [], files: { [CHANGELOG_PATH]: "## 2026-11-24\n\n- **Released v0.5.0**\n" } });
+    const env = setup({
+      tags: [],
+      files: { [CHANGELOG_PATH]: "## 2026-11-24\n\n- **Released v0.5.0**\n" },
+    });
     expect(main([], env.deps)).toBe(1);
     expect(env.writeFile).not.toHaveBeenCalled();
   });
 
   it("allows an explicit minor bump when the changelog already has the marker", () => {
-    const env = setup({ tags: [], files: { [CHANGELOG_PATH]: "## 2026-11-24\n\n- **Released v0.5.0**\n" } });
+    const env = setup({
+      tags: [],
+      files: { [CHANGELOG_PATH]: "## 2026-11-24\n\n- **Released v0.5.0**\n" },
+    });
     expect(main(["minor"], env.deps)).toBe(0);
     expect(env.store.get(PACKAGE_PATH)).toContain('"version": "0.6.0"');
   });
@@ -114,7 +126,10 @@ describe("release run", () => {
   it("suggests patch for fix only entries and writes 0.5.1", () => {
     const env = setup({
       tags: ["v0.5.0"],
-      files: { [CHANGELOG_PATH]: "## 2026-11-24\n\n- **Released v0.5.0**\n- Fixed a bug\n\n## 2026-11-16\n\n- Added old\n" },
+      files: {
+        [CHANGELOG_PATH]:
+          "## 2026-11-24\n\n- **Released v0.5.0**\n- Fixed a bug\n\n## 2026-11-16\n\n- Added old\n",
+      },
     });
     expect(main([], env.deps)).toBe(0);
     expect(env.store.get(PACKAGE_PATH)).toContain('"version": "0.5.1"');

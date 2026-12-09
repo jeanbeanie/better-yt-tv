@@ -16,7 +16,10 @@ describe("listResume", () => {
 
   it("reads saved videos under the production prefix outside demo", () => {
     window.localStorage.setItem("betterYtTv.selectedVideoId.list.list-a", VALID_VIDEO);
-    window.localStorage.setItem("betterYtTv.selectedVideoId.list.3f2a9c1e-0000-4000-8000-000000000001", "abcDEF12345");
+    window.localStorage.setItem(
+      "betterYtTv.selectedVideoId.list.3f2a9c1e-0000-4000-8000-000000000001",
+      "abcDEF12345",
+    );
 
     expect(readSavedListVideos()).toEqual(
       expect.arrayContaining([
@@ -29,10 +32,15 @@ describe("listResume", () => {
 
   it("reads saved videos under the demo prefix in demo mode and ignores production keys", () => {
     window.history.pushState({}, "", "/demo/lists");
-    window.localStorage.setItem("betterYtTv.demo.selectedVideoId.list.demo-list-space-nerd", VALID_VIDEO);
+    window.localStorage.setItem(
+      "betterYtTv.demo.selectedVideoId.list.demo-list-space-nerd",
+      VALID_VIDEO,
+    );
     window.localStorage.setItem("betterYtTv.selectedVideoId.list.list-a", "abcDEF12345");
 
-    expect(readSavedListVideos()).toEqual([{ listId: "demo-list-space-nerd", videoId: VALID_VIDEO }]);
+    expect(readSavedListVideos()).toEqual([
+      { listId: "demo-list-space-nerd", videoId: VALID_VIDEO },
+    ]);
   });
 
   it("ignores the other mode's keys and unrelated keys", () => {
@@ -78,9 +86,11 @@ describe("listResume", () => {
 
     saveListVideo("demo-list-space-nerd", VALID_VIDEO);
 
-    expect(window.localStorage.getItem("betterYtTv.demo.selectedVideoId.list.demo-list-space-nerd")).toBe(
-      VALID_VIDEO,
-    );
-    expect(window.localStorage.getItem("betterYtTv.selectedVideoId.list.demo-list-space-nerd")).toBeNull();
+    expect(
+      window.localStorage.getItem("betterYtTv.demo.selectedVideoId.list.demo-list-space-nerd"),
+    ).toBe(VALID_VIDEO);
+    expect(
+      window.localStorage.getItem("betterYtTv.selectedVideoId.list.demo-list-space-nerd"),
+    ).toBeNull();
   });
 });

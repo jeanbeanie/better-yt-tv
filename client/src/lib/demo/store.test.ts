@@ -8,7 +8,14 @@ import {
   type DemoStore,
   type SaveListResult,
 } from "./store";
-import { DEMO_CHANNEL_IDS, DEMO_CHANNELS, DEMO_LISTS, DEMO_VIDEOS, type DemoList, type DemoVideo } from "./fixtures";
+import {
+  DEMO_CHANNEL_IDS,
+  DEMO_CHANNELS,
+  DEMO_LISTS,
+  DEMO_VIDEOS,
+  type DemoList,
+  type DemoVideo,
+} from "./fixtures";
 import type { Channel, FeedItem, ListDetail } from "../api";
 import { FEED_PAGE_SIZE } from "../feedPageSize";
 
@@ -33,7 +40,9 @@ function feedIds(store: DemoStore): string[] {
 }
 
 // shorts are measured at 60 seconds or less, unknown durations stay visible
-const VISIBLE_VIDEO_COUNT = DEMO_VIDEOS.filter((v) => v.durationSeconds === null || v.durationSeconds > 60).length;
+const VISIBLE_VIDEO_COUNT = DEMO_VIDEOS.filter(
+  (v) => v.durationSeconds === null || v.durationSeconds > 60,
+).length;
 
 beforeEach(() => {
   resetDemoStore();
@@ -135,7 +144,10 @@ describe("demo store feed filter", () => {
     );
     const store = createDemoStore(NOW, {
       channels,
-      videos: [video({ videoId: "v1" }), video({ videoId: "v2", channelId: DEMO_CHANNEL_IDS.nasa })],
+      videos: [
+        video({ videoId: "v1" }),
+        video({ videoId: "v2", channelId: DEMO_CHANNEL_IDS.nasa }),
+      ],
     });
 
     expect(feedIds(store)).toEqual(["v2"]);
@@ -294,7 +306,8 @@ describe("demo store channels", () => {
     expect(channels[0]).toEqual({
       channelId: DEMO_CHANNEL_IDS.threeBlueOneBrown,
       title: "3Blue1Brown",
-      thumbUrl: DEMO_CHANNELS.find((c) => c.channelId === DEMO_CHANNEL_IDS.threeBlueOneBrown)?.thumbUrl,
+      thumbUrl: DEMO_CHANNELS.find((c) => c.channelId === DEMO_CHANNEL_IDS.threeBlueOneBrown)
+        ?.thumbUrl,
       enabledAll: true,
       enabledLive: true,
       excludedShorts: true,
@@ -373,16 +386,22 @@ describe("demo store channel updates", () => {
       enabledLive: false,
       excludedShorts: false,
     });
-    expect(store.getChannels().find((c) => c.channelId === DEMO_CHANNEL_IDS.blender)).toMatchObject({
-      enabledAll: false,
-      enabledLive: false,
-      excludedShorts: false,
-    });
+    expect(store.getChannels().find((c) => c.channelId === DEMO_CHANNEL_IDS.blender)).toMatchObject(
+      {
+        enabledAll: false,
+        enabledLive: false,
+        excludedShorts: false,
+      },
+    );
   });
 
   it("ignores non-boolean values and keeps the boolean ones", () => {
     const store = createDemoStore(NOW);
-    const junk = { enabledAll: "no", enabledLive: 0, excludedShorts: null } as unknown as ChannelPatch;
+    const junk = {
+      enabledAll: "no",
+      enabledLive: 0,
+      excludedShorts: null,
+    } as unknown as ChannelPatch;
 
     expect(store.updateChannel(DEMO_CHANNEL_IDS.blender, junk)).toMatchObject({
       enabledAll: true,
@@ -443,7 +462,9 @@ describe("demo store channel updates", () => {
 
   it("hides a channel's videos with enabledAll off and restores them when it is flipped back", () => {
     const store = createDemoStore(NOW);
-    const blenderIds = DEMO_VIDEOS.filter((v) => v.channelId === DEMO_CHANNEL_IDS.blender).map((v) => v.videoId);
+    const blenderIds = DEMO_VIDEOS.filter((v) => v.channelId === DEMO_CHANNEL_IDS.blender).map(
+      (v) => v.videoId,
+    );
     const before = feedIds(store);
     expect(blenderIds.every((id) => before.includes(id))).toBe(true);
 
@@ -497,7 +518,11 @@ describe("demo store bulk updates", () => {
     expect(count).toBe(2);
     const channels = store.getChannels();
     for (const channel of channels.filter((c) => listed.includes(c.channelId))) {
-      expect(channel).toMatchObject({ enabledAll: false, enabledLive: false, excludedShorts: false });
+      expect(channel).toMatchObject({
+        enabledAll: false,
+        enabledLive: false,
+        excludedShorts: false,
+      });
     }
     for (const channel of channels.filter((c) => !listed.includes(c.channelId))) {
       expect(channel).toMatchObject({ enabledAll: true, enabledLive: true, excludedShorts: true });
@@ -507,17 +532,23 @@ describe("demo store bulk updates", () => {
   it("returns the matched count and ignores unknown ids", () => {
     const store = createDemoStore(NOW);
 
-    expect(store.updateChannels([DEMO_CHANNEL_IDS.blender, "demo-missing"], { enabledAll: false })).toBe(1);
+    expect(
+      store.updateChannels([DEMO_CHANNEL_IDS.blender, "demo-missing"], { enabledAll: false }),
+    ).toBe(1);
 
     expect(store.getChannels()).toHaveLength(DEMO_CHANNELS.length);
-    expect(store.getChannels().find((c) => c.channelId === DEMO_CHANNEL_IDS.blender)?.enabledAll).toBe(false);
+    expect(
+      store.getChannels().find((c) => c.channelId === DEMO_CHANNEL_IDS.blender)?.enabledAll,
+    ).toBe(false);
   });
 
   it("returns 0 and changes nothing when every id is unknown", () => {
     const store = createDemoStore(NOW);
     const before = store.getChannels();
 
-    expect(store.updateChannels(["demo-missing", "demo-also-missing"], { enabledAll: false })).toBe(0);
+    expect(store.updateChannels(["demo-missing", "demo-also-missing"], { enabledAll: false })).toBe(
+      0,
+    );
 
     expect(store.getChannels()).toEqual(before);
     expect(feedIds(store)).toHaveLength(VISIBLE_VIDEO_COUNT);
@@ -526,7 +557,11 @@ describe("demo store bulk updates", () => {
   it("counts a duplicated id once", () => {
     const store = createDemoStore(NOW);
 
-    expect(store.updateChannels([DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.blender], { enabledAll: false })).toBe(1);
+    expect(
+      store.updateChannels([DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.blender], {
+        enabledAll: false,
+      }),
+    ).toBe(1);
   });
 
   it("ignores non-string ids and non-boolean values", () => {
@@ -535,13 +570,19 @@ describe("demo store bulk updates", () => {
 
     expect(store.updateChannels(badIds, { enabledAll: false })).toBe(0);
 
-    const junk = { enabledAll: "no", enabledLive: 0, excludedShorts: null } as unknown as ChannelPatch;
+    const junk = {
+      enabledAll: "no",
+      enabledLive: 0,
+      excludedShorts: null,
+    } as unknown as ChannelPatch;
     expect(store.updateChannels([DEMO_CHANNEL_IDS.blender], junk)).toBe(1);
-    expect(store.getChannels().find((c) => c.channelId === DEMO_CHANNEL_IDS.blender)).toMatchObject({
-      enabledAll: true,
-      enabledLive: true,
-      excludedShorts: true,
-    });
+    expect(store.getChannels().find((c) => c.channelId === DEMO_CHANNEL_IDS.blender)).toMatchObject(
+      {
+        enabledAll: true,
+        enabledLive: true,
+        excludedShorts: true,
+      },
+    );
   });
 
   it("keeps two stores separate and leaves DEMO_CHANNELS unchanged", () => {
@@ -595,9 +636,30 @@ describe("demo store lists", () => {
       enabledLive: true,
       excludedShorts: true,
     },
-    { channelId: "demo-beta", title: "Beta", thumbUrl: null, enabledAll: true, enabledLive: true, excludedShorts: true },
-    { channelId: "demo-gamma", title: "gamma", thumbUrl: null, enabledAll: true, enabledLive: true, excludedShorts: true },
-    { channelId: "demo-delta", title: "Delta", thumbUrl: null, enabledAll: true, enabledLive: true, excludedShorts: true },
+    {
+      channelId: "demo-beta",
+      title: "Beta",
+      thumbUrl: null,
+      enabledAll: true,
+      enabledLive: true,
+      excludedShorts: true,
+    },
+    {
+      channelId: "demo-gamma",
+      title: "gamma",
+      thumbUrl: null,
+      enabledAll: true,
+      enabledLive: true,
+      excludedShorts: true,
+    },
+    {
+      channelId: "demo-delta",
+      title: "Delta",
+      thumbUrl: null,
+      enabledAll: true,
+      enabledLive: true,
+      excludedShorts: true,
+    },
   ];
 
   const SMALL_LISTS: DemoList[] = [
@@ -647,7 +709,13 @@ describe("demo store lists", () => {
     expect(listStore().getLists()).toEqual([
       { id: "list-one", name: "One", channelCount: 2, createdAt: SAVED_AT, updatedAt: SAVED_AT },
       { id: "list-two", name: "Two", channelCount: 1, createdAt: SAVED_AT, updatedAt: SAVED_AT },
-      { id: "list-empty", name: "Empty", channelCount: 0, createdAt: SAVED_AT, updatedAt: SAVED_AT },
+      {
+        id: "list-empty",
+        name: "Empty",
+        channelCount: 0,
+        createdAt: SAVED_AT,
+        updatedAt: SAVED_AT,
+      },
     ]);
   });
 
@@ -786,7 +854,13 @@ describe("demo store lists", () => {
     expect(store.getLists()).toEqual([
       { id: "list-one", name: "One", channelCount: 2, createdAt: SAVED_AT, updatedAt: SAVED_AT },
       { id: "list-two", name: "Two", channelCount: 1, createdAt: SAVED_AT, updatedAt: SAVED_AT },
-      { id: "list-empty", name: "Empty", channelCount: 0, createdAt: SAVED_AT, updatedAt: SAVED_AT },
+      {
+        id: "list-empty",
+        name: "Empty",
+        channelCount: 0,
+        createdAt: SAVED_AT,
+        updatedAt: SAVED_AT,
+      },
     ]);
   });
 
@@ -835,7 +909,11 @@ describe("demo store lists", () => {
 
   it("counts ids up and skips an id already in use", () => {
     const probe = createDemoStore(NOW);
-    const [taken, second, third] = [probe.createList("A")!.id, probe.createList("B")!.id, probe.createList("C")!.id];
+    const [taken, second, third] = [
+      probe.createList("A")!.id,
+      probe.createList("B")!.id,
+      probe.createList("C")!.id,
+    ];
     const store = createDemoStore(NOW, {
       channels: SMALL_CHANNELS,
       videos: [],
@@ -905,7 +983,13 @@ describe("demo store lists", () => {
 
     const created = store.createList("Fresh")!;
 
-    expect(Object.keys(created).sort()).toEqual(["channelIds", "createdAt", "id", "name", "updatedAt"]);
+    expect(Object.keys(created).sort()).toEqual([
+      "channelIds",
+      "createdAt",
+      "id",
+      "name",
+      "updatedAt",
+    ]);
     expect(created).toEqual({
       id: expect.stringMatching(/^[A-Za-z0-9-]+$/),
       name: "Fresh",
@@ -1006,7 +1090,15 @@ describe("demo store lists", () => {
   it("dedupes channel ids and returns them sorted by title", () => {
     const store = listStore();
 
-    const detail = savedDetail(store.saveList("list-two", "Two", ["demo-gamma", "demo-alpha", "demo-gamma", "demo-beta", "demo-alpha"]));
+    const detail = savedDetail(
+      store.saveList("list-two", "Two", [
+        "demo-gamma",
+        "demo-alpha",
+        "demo-gamma",
+        "demo-beta",
+        "demo-alpha",
+      ]),
+    );
 
     expect(detail.channelIds).toEqual(["demo-alpha", "demo-beta", "demo-gamma"]);
     expect(detail.channels.map((c) => c.title)).toEqual(["Alpha", "Beta", "gamma"]);
@@ -1014,7 +1106,13 @@ describe("demo store lists", () => {
 
   it("drops unknown and non string channel ids", () => {
     const store = listStore();
-    const junk = ["demo-ghost", 5, null, { channelId: "demo-alpha" }, "demo-alpha"] as unknown as string[];
+    const junk = [
+      "demo-ghost",
+      5,
+      null,
+      { channelId: "demo-alpha" },
+      "demo-alpha",
+    ] as unknown as string[];
 
     const detail = savedDetail(store.saveList("list-two", "Two", junk));
 
@@ -1274,7 +1372,10 @@ describe("demo store list summaries", () => {
       ],
     });
 
-    expect(store.getListsSummary(new Map()).map((list) => list.id)).toEqual(["tie-first", "tie-second"]);
+    expect(store.getListsSummary(new Map()).map((list) => list.id)).toEqual([
+      "tie-first",
+      "tie-second",
+    ]);
   });
 
   // two videos on one channel, both watched

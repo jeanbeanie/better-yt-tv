@@ -127,10 +127,7 @@ export async function fetchListFeedRowsByList(
 // Used by GET /all, filtered by the enabled_all preference plus excluded_shorts.
 // preferenceColumn is interpolated directly (not a $N placeholder) since
 // it's a code controlled literal, never user input
-async function fetchFeedForPreference(
-  userId: string,
-  preferenceColumn: "enabled_all",
-) {
+async function fetchFeedForPreference(userId: string, preferenceColumn: "enabled_all") {
   return pool.query(
     `
     select

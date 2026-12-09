@@ -3,7 +3,12 @@ import { DatabaseError } from "pg";
 import { pool } from "../db/pool.js";
 import { requireAuth, type AuthedRequest } from "../auth/requireAuth.js";
 import { isValidUuid } from "../lib/uuid.js";
-import { applyRoundRobin, fetchListFeedRowsByList, FEED_PAGE_SIZE, type ListFeedRow } from "./feed.js";
+import {
+  applyRoundRobin,
+  fetchListFeedRowsByList,
+  FEED_PAGE_SIZE,
+  type ListFeedRow,
+} from "./feed.js";
 
 export const listsRouter = express.Router();
 
@@ -146,7 +151,10 @@ function toListCardVideo(row: ListFeedRow, kind: "resume" | "next"): ListCardVid
 }
 
 // first page of the queue, what ListsPage loads before FeedView restores a saved video
-function pickFeaturedVideo(ordered: ListFeedRow[], savedVideoId: string | undefined): ListCardVideo | null {
+function pickFeaturedVideo(
+  ordered: ListFeedRow[],
+  savedVideoId: string | undefined,
+): ListCardVideo | null {
   const firstPage = ordered.slice(0, FEED_PAGE_SIZE);
   const saved = savedVideoId ? firstPage.find((row) => row.video_id === savedVideoId) : undefined;
   if (saved) return toListCardVideo(saved, "resume");
@@ -243,7 +251,10 @@ listsRouter.get("/summary", requireAuth, async (req, res, next) => {
       [userId, kept.map((list) => list.id)],
     );
 
-    const channelsByList = new Map<string, { channelId: string; title: string; thumbUrl: string | null }[]>();
+    const channelsByList = new Map<
+      string,
+      { channelId: string; title: string; thumbUrl: string | null }[]
+    >();
     for (const row of channelsResult.rows) {
       const channel = {
         channelId: row.channel_id,
@@ -379,20 +390,20 @@ listsRouter.put("/:listId", requireAuth, async (req, res, next) => {
   try {
     await client.query("BEGIN");
 
-    const ownerResult = await client.query(
-      `select id from lists where id = $1 and user_id = $2`,
-      [listId, userId],
-    );
+    const ownerResult = await client.query(`select id from lists where id = $1 and user_id = $2`, [
+      listId,
+      userId,
+    ]);
 
     if (ownerResult.rowCount === 0) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "List not found" });
     }
 
-    await client.query(
-      `update lists set name = $1, updated_at = now() where id = $2`,
-      [trimmedName, listId],
-    );
+    await client.query(`update lists set name = $1, updated_at = now() where id = $2`, [
+      trimmedName,
+      listId,
+    ]);
 
     // silently drop any channelIds not present in this user's subscriptions
     const validChannelsResult = await client.query(

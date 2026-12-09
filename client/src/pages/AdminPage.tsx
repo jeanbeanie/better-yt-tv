@@ -72,7 +72,6 @@ export default function AdminPage() {
   const [loadingGroups, setLoadingGroups] = useState<Set<string>>(new Set());
   const [groupErrors, setGroupErrors] = useState<Record<string, string>>({});
 
-
   async function loadQuota() {
     try {
       setLoading(true);
@@ -313,9 +312,7 @@ export default function AdminPage() {
       {error && <ErrorText>{error}</ErrorText>}
 
       {!loading && notAuthorized && (
-        <ErrorText>
-          You are not authorized to view this page.
-        </ErrorText>
+        <ErrorText>You are not authorized to view this page.</ErrorText>
       )}
 
       {!loading && !error && !notAuthorized && today && (
@@ -340,7 +337,11 @@ export default function AdminPage() {
                 </MutedText>
               )}
             </div>
-            <button type="button" disabled={!settings || togglePending} onClick={() => void handleToggleRefreshPaused()}>
+            <button
+              type="button"
+              disabled={!settings || togglePending}
+              onClick={() => void handleToggleRefreshPaused()}
+            >
               {settings?.refreshPaused ? "Resume" : "Pause"}
             </button>
           </section>
@@ -355,7 +356,9 @@ export default function AdminPage() {
               padding: "1rem",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+            <div
+              style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}
+            >
               <h2 style={{ margin: 0 }}>Invites</h2>
               <MutedText style={{ fontSize: "0.75rem" }}>
                 {usersCount !== null ? `${usersCount} of 100 OAuth slots used (estimate)` : ""}
@@ -371,7 +374,11 @@ export default function AdminPage() {
                 onChange={(e) => setNoteInput(e.target.value)}
                 style={{ flex: 1 }}
               />
-              <button type="button" disabled={creatingInvite} onClick={() => void handleCreateInvite()}>
+              <button
+                type="button"
+                disabled={creatingInvite}
+                onClick={() => void handleCreateInvite()}
+              >
                 Create invite
               </button>
             </div>
@@ -423,15 +430,17 @@ export default function AdminPage() {
 
                       return (
                         <tr key={invite.code}>
-                          <td className="admin-table-td">{invite.note ?? <MutedText>—</MutedText>}</td>
+                          <td className="admin-table-td">
+                            {invite.note ?? <MutedText>—</MutedText>}
+                          </td>
                           <td className="admin-table-td">
                             {new Date(invite.createdAt).toLocaleDateString()}
                           </td>
                           <td className="admin-table-td">
                             {isUsed ? (
                               <MutedText>
-                                Used by {maskEmail(invite.usedByEmail, emailsVisible) ?? "unknown"} on{" "}
-                                {new Date(invite.usedAt!).toLocaleDateString()}
+                                Used by {maskEmail(invite.usedByEmail, emailsVisible) ?? "unknown"}{" "}
+                                on {new Date(invite.usedAt!).toLocaleDateString()}
                               </MutedText>
                             ) : (
                               "Unused"
@@ -439,8 +448,17 @@ export default function AdminPage() {
                           </td>
                           <td className="admin-table-td admin-table-td-right">
                             {!isUsed && (
-                              <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end" }}>
-                                <button type="button" onClick={() => void handleCopyLink(invite.code)}>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  gap: "0.5rem",
+                                  justifyContent: "flex-end",
+                                }}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => void handleCopyLink(invite.code)}
+                                >
                                   {copiedCode === invite.code ? "Copied!" : "Copy"}
                                 </button>
                                 <button
@@ -474,7 +492,8 @@ export default function AdminPage() {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>{today.used.toLocaleString()} estimated used today</span>
               <MutedText>
-                {today.remaining.toLocaleString()} estimated remaining of {today.budget.toLocaleString()}
+                {today.remaining.toLocaleString()} estimated remaining of{" "}
+                {today.budget.toLocaleString()}
               </MutedText>
             </div>
             <div
@@ -640,10 +659,18 @@ function QuotaDayDetail({
       <thead>
         <tr>
           <th style={{ textAlign: "left", padding: "0.35rem 0.5rem", fontSize: "0.8rem" }}>Time</th>
-          <th style={{ textAlign: "center", padding: "0.35rem 0.5rem", fontSize: "0.8rem" }}>Action</th>
-          <th style={{ textAlign: "center", padding: "0.35rem 0.5rem", fontSize: "0.8rem" }}>Call Type</th>
-          <th style={{ textAlign: "center", padding: "0.35rem 0.5rem", fontSize: "0.8rem" }}>User</th>
-          <th style={{ textAlign: "right", padding: "0.35rem 0.5rem", fontSize: "0.8rem" }}>Units</th>
+          <th style={{ textAlign: "center", padding: "0.35rem 0.5rem", fontSize: "0.8rem" }}>
+            Action
+          </th>
+          <th style={{ textAlign: "center", padding: "0.35rem 0.5rem", fontSize: "0.8rem" }}>
+            Call Type
+          </th>
+          <th style={{ textAlign: "center", padding: "0.35rem 0.5rem", fontSize: "0.8rem" }}>
+            User
+          </th>
+          <th style={{ textAlign: "right", padding: "0.35rem 0.5rem", fontSize: "0.8rem" }}>
+            Units
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -698,7 +725,14 @@ function QuotaGroupRow({
         onClick={isDrillable ? () => onToggle(date, group) : undefined}
         style={{ cursor: isDrillable ? "pointer" : "default" }}
       >
-        <td style={cellStyle} title={group.firstAt !== group.lastAt ? `Started ${formatPacificTime(group.firstAt)}` : undefined}>
+        <td
+          style={cellStyle}
+          title={
+            group.firstAt !== group.lastAt
+              ? `Started ${formatPacificTime(group.firstAt)}`
+              : undefined
+          }
+        >
           <span style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
             {isDrillable && (
               <button
@@ -724,9 +758,7 @@ function QuotaGroupRow({
         <td style={cellStyle}>{group.action ?? "unknown (before tracking)"}</td>
         <td style={cellStyle}>{group.callType}</td>
         <td style={cellStyle}>
-          {group.userEmail && (
-            <MutedText>{maskEmail(group.userEmail, emailsVisible)}</MutedText>
-          )}
+          {group.userEmail && <MutedText>{maskEmail(group.userEmail, emailsVisible)}</MutedText>}
         </td>
         <td style={{ ...cellStyle, textAlign: "right" }}>
           <MutedText>{group.units.toLocaleString()} units</MutedText>

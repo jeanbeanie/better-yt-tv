@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  getListsSummary,
-  type ListCardSummary,
-  type ListCardVideo,
-} from "../lib/api";
+import { getListsSummary, type ListCardSummary, type ListCardVideo } from "../lib/api";
 import { useAuthRedirect } from "../lib/useAuthRedirect";
 import { readSavedListVideos, saveListVideo } from "../lib/listResume";
 import ErrorText from "./ErrorText";

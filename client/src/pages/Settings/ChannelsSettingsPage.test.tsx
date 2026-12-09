@@ -2,7 +2,12 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ChannelsSettingsPage from "./ChannelsSettingsPage";
-import { getChannels, redirectToLoginOrHome, shouldRedirectToLogin, updateChannel } from "../../lib/api";
+import {
+  getChannels,
+  redirectToLoginOrHome,
+  shouldRedirectToLogin,
+  updateChannel,
+} from "../../lib/api";
 
 vi.mock("../../lib/api", () => ({
   getChannels: vi.fn(),
@@ -29,7 +34,9 @@ function makeChannel(i: number, title: string) {
 // pagination (35 > PAGE_SIZE of 30) and "search finds something far down
 // the list" (the actual scenario this feature is for)
 const MANY_CHANNELS = [
-  ...Array.from({ length: 35 }, (_, i) => makeChannel(i + 1, `Channel ${String(i + 1).padStart(2, "0")}`)),
+  ...Array.from({ length: 35 }, (_, i) =>
+    makeChannel(i + 1, `Channel ${String(i + 1).padStart(2, "0")}`),
+  ),
   makeChannel(999, "Zebra Exclusive"),
 ];
 
@@ -112,9 +119,7 @@ describe("ChannelsSettingsPage", () => {
 
     render(<ChannelsSettingsPage />);
 
-    expect(
-      await screen.findByText(/No synced channels yet/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/No synced channels yet/)).toBeInTheDocument();
     expect(screen.queryByPlaceholderText("Search your channels")).not.toBeInTheDocument();
   });
 

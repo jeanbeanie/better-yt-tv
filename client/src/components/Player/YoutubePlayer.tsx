@@ -69,7 +69,9 @@ function loadYouTubeIframeApi(): Promise<void> {
     }
 
     // todo maybe move script src to constant
-    const existingScript = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+    const existingScript = document.querySelector(
+      'script[src="https://www.youtube.com/iframe_api"]',
+    );
     if (existingScript) {
       const previousReady = window.onYouTubeIframeAPIReady;
       window.onYouTubeIframeAPIReady = () => {
@@ -147,7 +149,6 @@ const YoutubePlayer = forwardRef<YoutubePlayerHandle, YoutubePlayerProps>(functi
     },
   }));
 
-
   // Create the player only once after the API script is ready
   // do NOT depend on videoId or callbacks here because video switching
   // should happen through the separate update effect below
@@ -220,7 +221,7 @@ const YoutubePlayer = forwardRef<YoutubePlayerHandle, YoutubePlayerProps>(functi
       playerRef.current = null;
       currentVideoIdRef.current = null;
     };
-  }, [])
+  }, []);
 
   // CURRENT VIDEO / VIDEO UPDATES LOGIC
   // Update the currently loaded video without rebuilding the player

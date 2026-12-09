@@ -28,7 +28,13 @@ export async function recordQuotaUsage(
   try {
     await pool.query(
       `insert into youtube_quota_usage (call_type, units, action, user_id, request_group_id) values ($1, $2, $3, $4, $5)`,
-      [callType, units, context.action ?? null, context.userId ?? null, context.requestGroupId ?? null],
+      [
+        callType,
+        units,
+        context.action ?? null,
+        context.userId ?? null,
+        context.requestGroupId ?? null,
+      ],
     );
   } catch (err) {
     console.error("Failed to record YouTube quota usage:", err);

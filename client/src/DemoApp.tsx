@@ -66,10 +66,12 @@ export default function DemoApp() {
         </Route>
       </Routes>
 
-      <hr style={{ borderColor: "var(--border)", marginTop:"3rem", opacity: ".3"}}/>
-      <div style={{ display: "flex", alignItems: "center", gap: "1rem", padding: "2rem 0 0"}}>
+      <hr style={{ borderColor: "var(--border)", marginTop: "3rem", opacity: ".3" }} />
+      <div style={{ display: "flex", alignItems: "center", gap: "1rem", padding: "2rem 0 0" }}>
         <div>
-          <a href="/" className="button">Exit demo</a>
+          <a href="/" className="button">
+            Exit demo
+          </a>
         </div>
         <GuardedLink to="/changelog">Changelog</GuardedLink>
         <GuardedLink to="/privacy">Privacy</GuardedLink>

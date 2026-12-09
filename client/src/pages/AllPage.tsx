@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  getAllFeed,
-  markVideoWatched,
-  markVideoUnwatched,
-  type FeedItem,
-} from "../lib/api";
+import { getAllFeed, markVideoWatched, markVideoUnwatched, type FeedItem } from "../lib/api";
 import { useAuthRedirect } from "../lib/useAuthRedirect";
 import { useBackgroundRefresh } from "../lib/useBackgroundRefresh";
 import FeedView from "../components/FeedView";
@@ -25,7 +20,7 @@ export default function AllPage() {
   const [refreshPaused, setRefreshPaused] = useState(false);
 
   const redirectIfAuthError = useAuthRedirect(setError);
-  useBackgroundRefresh(refreshItems, setRefreshPaused, setRefreshing)
+  useBackgroundRefresh(refreshItems, setRefreshPaused, setRefreshing);
 
   async function loadFeed() {
     try {

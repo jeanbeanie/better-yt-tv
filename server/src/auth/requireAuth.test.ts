@@ -39,10 +39,12 @@ describe("requireAuth", () => {
   });
 
   it("attaches userId, sessionId, and isAdmin from the joined row", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [{ user_id: "user-1", is_admin: true }],
-      rowCount: 1,
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [{ user_id: "user-1", is_admin: true }],
+        rowCount: 1,
+      }),
+    );
 
     const res = await request(buildApp()).get("/test").set("Cookie", "sid=fake-session");
 
@@ -51,10 +53,12 @@ describe("requireAuth", () => {
   });
 
   it("attaches isAdmin: false for a non-admin row", async () => {
-    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(mockQueryResult({
-      rows: [{ user_id: "user-1", is_admin: false }],
-      rowCount: 1,
-    }));
+    mockedQuery(vi.mocked(pool.query)).mockResolvedValue(
+      mockQueryResult({
+        rows: [{ user_id: "user-1", is_admin: false }],
+        rowCount: 1,
+      }),
+    );
 
     const res = await request(buildApp()).get("/test").set("Cookie", "sid=fake-session");
 

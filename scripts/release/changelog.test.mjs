@@ -3,7 +3,9 @@ import { addReleaseMarker, entriesSinceLastRelease, suggestBump } from "./change
 
 describe("changelog helpers", () => {
   it("counts a bullet appended below the marker in the same section", () => {
-    const entries = entriesSinceLastRelease("## 2026-11-24\n\n- **Released v0.5.0**\n- Fixed a bug\n");
+    const entries = entriesSinceLastRelease(
+      "## 2026-11-24\n\n- **Released v0.5.0**\n- Fixed a bug\n",
+    );
     expect(entries).toEqual(["Fixed a bug"]);
     expect(suggestBump(entries)).toBe("patch");
   });

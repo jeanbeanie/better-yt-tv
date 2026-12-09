@@ -1,4 +1,12 @@
-import type { Channel, FeedItem, ListCardSummary, ListCardVideo, ListChannel, ListDetail, ListSummary } from "../api";
+import type {
+  Channel,
+  FeedItem,
+  ListCardSummary,
+  ListCardVideo,
+  ListChannel,
+  ListDetail,
+  ListSummary,
+} from "../api";
 import { DEMO_CHANNELS, DEMO_LISTS, DEMO_VIDEOS, type DemoList, type DemoVideo } from "./fixtures";
 import { FEED_PAGE_SIZE } from "../feedPageSize";
 
@@ -23,7 +31,10 @@ export type ChannelPatch = {
 };
 
 // updatedAt is the store clock, same stamp as watched_at
-export type ChannelUpdate = Pick<Channel, "channelId" | "enabledAll" | "enabledLive" | "excludedShorts"> & {
+export type ChannelUpdate = Pick<
+  Channel,
+  "channelId" | "enabledAll" | "enabledLive" | "excludedShorts"
+> & {
   updatedAt: string;
 };
 
@@ -104,7 +115,10 @@ function toCardVideo(item: FeedItem, kind: ListCardVideo["kind"]): ListCardVideo
 }
 
 // first page of the queue, mirrors pickFeaturedVideo in server/src/routes/lists.ts
-function pickFeaturedVideo(queue: FeedItem[], savedVideoId: string | undefined): ListCardVideo | null {
+function pickFeaturedVideo(
+  queue: FeedItem[],
+  savedVideoId: string | undefined,
+): ListCardVideo | null {
   const firstPage = queue.slice(0, FEED_PAGE_SIZE);
   const saved = savedVideoId ? firstPage.find((item) => item.video_id === savedVideoId) : undefined;
   if (saved) return toCardVideo(saved, "resume");
@@ -152,8 +166,7 @@ export function createDemoStore(now: Date | number, overrides: DemoStoreOverride
       // unknown channel hidden, matching the server's join on subscriptions
       if (!channel || !includeChannel(channel)) return [];
       // unknown duration kept
-      const isShort =
-        video.durationSeconds !== null && video.durationSeconds <= SHORTS_MAX_SECONDS;
+      const isShort = video.durationSeconds !== null && video.durationSeconds <= SHORTS_MAX_SECONDS;
       if (channel.excludedShorts && isShort) return [];
       return [{ video, channel }];
     });
@@ -256,9 +269,11 @@ export function createDemoStore(now: Date | number, overrides: DemoStoreOverride
       createdAt: nowIso,
       updatedAt: nowIso,
       channelIds: members.map((c) => c.channelId),
-      channels: members.map(
-        (c): ListChannel => ({ channelId: c.channelId, title: c.title, thumbUrl: c.thumbUrl }),
-      ),
+      channels: members.map((c): ListChannel => ({
+        channelId: c.channelId,
+        title: c.title,
+        thumbUrl: c.thumbUrl,
+      })),
     };
   }
 

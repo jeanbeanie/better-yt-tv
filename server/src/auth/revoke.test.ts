@@ -56,9 +56,7 @@ describe("revokeSessionAndTokens", () => {
     });
     mockedConnect(vi.mocked(pool.connect)).mockResolvedValue(asPoolClient(client));
 
-    await expect(revokeSessionAndTokens("user-1", "session-1")).rejects.toThrow(
-      "connection reset",
-    );
+    await expect(revokeSessionAndTokens("user-1", "session-1")).rejects.toThrow("connection reset");
 
     const sqlCalls = client.query.mock.calls.map((call) => call[0]);
     expect(sqlCalls).toContain("ROLLBACK");

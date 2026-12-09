@@ -22,7 +22,9 @@ import {
 const THUMB_BY_ID = new Map(DEMO_CHANNELS.map((c) => [c.channelId, c.thumbUrl]));
 
 // shorts are measured at 60 seconds or less, unknown durations stay visible
-const VISIBLE_VIDEO_COUNT = DEMO_VIDEOS.filter((v) => v.durationSeconds === null || v.durationSeconds > 60).length;
+const VISIBLE_VIDEO_COUNT = DEMO_VIDEOS.filter(
+  (v) => v.durationSeconds === null || v.durationSeconds > 60,
+).length;
 
 const NOW = new Date("2026-11-11T12:00:00Z");
 const FEED_FIELDS = [
@@ -43,7 +45,12 @@ async function feedJson(path: string) {
   return resp.json() as Promise<{ items: FeedRow[]; hasMore: boolean }>;
 }
 
-type FeedRow = { channel_id: string; video_id: string; is_watched: boolean; watched_at: string | null };
+type FeedRow = {
+  channel_id: string;
+  video_id: string;
+  is_watched: boolean;
+  watched_at: string | null;
+};
 
 const WATCH_ID = "pvUy69I_Xuk";
 const watchPath = (id: string) => `http://localhost:5179/api/feed/videos/${id}/watch`;
@@ -359,7 +366,10 @@ describe("demoFetch", () => {
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     await demoFetch("http://localhost:5179/api/channels", { method: "GET" });
-    await afterLatency(demoFetch("http://localhost:5179/api/youtube/sync-subscriptions", { method: "POST" }), DEMO_SYNC_DELAY_MS);
+    await afterLatency(
+      demoFetch("http://localhost:5179/api/youtube/sync-subscriptions", { method: "POST" }),
+      DEMO_SYNC_DELAY_MS,
+    );
 
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
@@ -475,7 +485,9 @@ describe("demoFetch", () => {
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     try {
-      await expect(updateChannel(DEMO_CHANNEL_IDS.nasa, { enabledAll: false })).resolves.toMatchObject({
+      await expect(
+        updateChannel(DEMO_CHANNEL_IDS.nasa, { enabledAll: false }),
+      ).resolves.toMatchObject({
         channel: { channelId: DEMO_CHANNEL_IDS.nasa, enabledAll: false },
       });
       expect(fetchMock).toHaveBeenCalledTimes(0);
@@ -486,7 +498,10 @@ describe("demoFetch", () => {
 
   it("PATCHes many channels and reflects the count in GET channels and the feed", async () => {
     const resp = await patchBulk(
-      JSON.stringify({ channelIds: [DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.nasa], enabledAll: false }),
+      JSON.stringify({
+        channelIds: [DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.nasa],
+        enabledAll: false,
+      }),
     );
 
     expect(resp.status).toBe(200);
@@ -511,7 +526,9 @@ describe("demoFetch", () => {
 
     expect(await resp.json()).toEqual({ ok: true, updatedCount: 1 });
     const list = await demoFetch("http://localhost:5179/api/channels", { method: "GET" });
-    expect(((await list.json()) as { channels: Channel[] }).channels).toHaveLength(DEMO_CHANNELS.length);
+    expect(((await list.json()) as { channels: Channel[] }).channels).toHaveLength(
+      DEMO_CHANNELS.length,
+    );
   });
 
   it("returns 200 with updatedCount 0 when every id is unknown", async () => {
@@ -560,7 +577,10 @@ describe("demoFetch", () => {
     expect(bulk.status).toBe(200);
     expect(await bulk.json()).toEqual({ ok: true, updatedCount: 1 });
 
-    const single = await patchChannel(DEMO_CHANNEL_IDS.nasa, JSON.stringify({ enabledLive: false }));
+    const single = await patchChannel(
+      DEMO_CHANNEL_IDS.nasa,
+      JSON.stringify({ enabledLive: false }),
+    );
     expect(single.status).toBe(200);
     expect(await single.json()).toMatchObject({ channel: { channelId: DEMO_CHANNEL_IDS.nasa } });
   });
@@ -594,7 +614,10 @@ describe("demoFetch", () => {
 
     try {
       await expect(
-        bulkUpdateChannels({ channelIds: [DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.nasa], enabledAll: false }),
+        bulkUpdateChannels({
+          channelIds: [DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.nasa],
+          enabledAll: false,
+        }),
       ).resolves.toEqual({ ok: true, updatedCount: 2 });
       expect(fetchMock).toHaveBeenCalledTimes(0);
     } finally {
@@ -626,7 +649,9 @@ describe("demoFetch", () => {
     expect(resp.status).toBe(200);
     const stamp = NOW.toISOString();
     const devIds = DEMO_LISTS.find((l) => l.listId === DEV_TALK)!.channelIds;
-    const sorted = DEMO_CHANNELS.filter((c) => devIds.includes(c.channelId)).sort((a, b) => new Intl.Collator("en-US").compare(a.title, b.title));
+    const sorted = DEMO_CHANNELS.filter((c) => devIds.includes(c.channelId)).sort((a, b) =>
+      new Intl.Collator("en-US").compare(a.title, b.title),
+    );
     expect(await resp.json()).toEqual({
       list: {
         id: DEV_TALK,
@@ -634,7 +659,11 @@ describe("demoFetch", () => {
         createdAt: stamp,
         updatedAt: stamp,
         channelIds: sorted.map((c) => c.channelId),
-        channels: sorted.map((c) => ({ channelId: c.channelId, title: c.title, thumbUrl: THUMB_BY_ID.get(c.channelId) })),
+        channels: sorted.map((c) => ({
+          channelId: c.channelId,
+          title: c.title,
+          thumbUrl: THUMB_BY_ID.get(c.channelId),
+        })),
       },
     });
   });
@@ -675,7 +704,10 @@ describe("demoFetch", () => {
     expect(all.hasMore).toBe(false);
     // shorts at 60 seconds or less are hidden by excludedShorts
     const spaceIds = DEMO_LISTS.find((l) => l.listId === SPACE_NERD)!.channelIds;
-    const spaceVisible = DEMO_VIDEOS.filter((v) => spaceIds.includes(v.channelId) && (v.durationSeconds === null || v.durationSeconds > 60));
+    const spaceVisible = DEMO_VIDEOS.filter(
+      (v) =>
+        spaceIds.includes(v.channelId) && (v.durationSeconds === null || v.durationSeconds > 60),
+    );
     expect(all.items).toHaveLength(spaceVisible.length);
 
     const first = await feedJson(listFeedPath(SPACE_NERD, "?limit=2"));
@@ -776,7 +808,13 @@ describe("demoFetch", () => {
     expect(resp.status).toBe(201);
 
     const body = (await resp.json()) as { list: Record<string, unknown> };
-    expect(Object.keys(body.list).sort()).toEqual(["channelIds", "createdAt", "id", "name", "updatedAt"]);
+    expect(Object.keys(body.list).sort()).toEqual([
+      "channelIds",
+      "createdAt",
+      "id",
+      "name",
+      "updatedAt",
+    ]);
     expect(body.list).toMatchObject({ name: "Road trip", channelIds: [] });
     expect(body.list.id).toMatch(/^[A-Za-z0-9-]+$/);
   });
@@ -844,7 +882,9 @@ describe("demoFetch", () => {
     };
     expect(index.lists.find((l) => l.id === id)).toMatchObject({ channelCount: 0 });
 
-    const detail = (await (await demoFetch(listPath(id), { method: "GET" })).json()) as { list: unknown };
+    const detail = (await (await demoFetch(listPath(id), { method: "GET" })).json()) as {
+      list: unknown;
+    };
     expect(detail.list).toMatchObject({ id, name: "Road trip", channels: [] });
 
     const feed = await feedJson(listFeedPath(id));
@@ -910,10 +950,23 @@ describe("demoFetch", () => {
     expect(resp.status).toBe(200);
 
     const body = (await resp.json()) as { list: Record<string, unknown> };
-    expect(Object.keys(body.list).sort()).toEqual(["channelIds", "channels", "createdAt", "id", "name", "updatedAt"]);
-    const detail = (await (await demoFetch(listPath(DEV_TALK), { method: "GET" })).json()) as unknown;
+    expect(Object.keys(body.list).sort()).toEqual([
+      "channelIds",
+      "channels",
+      "createdAt",
+      "id",
+      "name",
+      "updatedAt",
+    ]);
+    const detail = (await (
+      await demoFetch(listPath(DEV_TALK), { method: "GET" })
+    ).json()) as unknown;
     expect(body).toEqual(detail);
-    expect(body.list).toMatchObject({ id: DEV_TALK, name: "Dev talk 2", channelIds: [DEMO_CHANNEL_IDS.blender] });
+    expect(body.list).toMatchObject({
+      id: DEV_TALK,
+      name: "Dev talk 2",
+      channelIds: [DEMO_CHANNEL_IDS.blender],
+    });
   });
 
   it("returns 400 Name is required for a missing, blank, non-string, or non-object body", async () => {
@@ -935,7 +988,10 @@ describe("demoFetch", () => {
   });
 
   it("checks the length on the trimmed name, 101 fails and 100 passes", async () => {
-    const tooLong = await putList(DEV_TALK, JSON.stringify({ name: "a".repeat(101), channelIds: [] }));
+    const tooLong = await putList(
+      DEV_TALK,
+      JSON.stringify({ name: "a".repeat(101), channelIds: [] }),
+    );
     expect(tooLong.status).toBe(400);
     expect(await tooLong.json()).toEqual({ error: "Name must be 100 characters or fewer" });
 
@@ -964,19 +1020,30 @@ describe("demoFetch", () => {
 
   it("checks the unknown id, then the name, then channelIds, then the duplicate name", async () => {
     const badAll = JSON.stringify({ name: "", channelIds: "x" });
-    expect(await (await putList("demo-list-missing", badAll)).json()).toEqual({ error: "List not found" });
+    expect(await (await putList("demo-list-missing", badAll)).json()).toEqual({
+      error: "List not found",
+    });
     expect(await (await putList(DEV_TALK, badAll)).json()).toEqual({ error: "Name is required" });
 
-    const badChannels = await putList(DEV_TALK, JSON.stringify({ name: "Renamed", channelIds: "x" }));
+    const badChannels = await putList(
+      DEV_TALK,
+      JSON.stringify({ name: "Renamed", channelIds: "x" }),
+    );
     expect(await badChannels.json()).toEqual({ error: "channelIds must be an array" });
 
-    const dupAndBad = await putList(DEV_TALK, JSON.stringify({ name: "Space nerd", channelIds: "x" }));
+    const dupAndBad = await putList(
+      DEV_TALK,
+      JSON.stringify({ name: "Space nerd", channelIds: "x" }),
+    );
     expect(dupAndBad.status).toBe(400);
     expect(await dupAndBad.json()).toEqual({ error: "channelIds must be an array" });
   });
 
   it("returns 404 List not found for an unknown list id and changes nothing", async () => {
-    const resp = await putList("demo-list-missing", JSON.stringify({ name: "Fresh", channelIds: [] }));
+    const resp = await putList(
+      "demo-list-missing",
+      JSON.stringify({ name: "Fresh", channelIds: [] }),
+    );
     expect(resp.status).toBe(404);
     expect(await resp.json()).toEqual({ error: "List not found" });
 
@@ -1003,7 +1070,10 @@ describe("demoFetch", () => {
     const same = await putList(DEV_TALK, JSON.stringify({ name: "Dev talk", channelIds: [] }));
     expect(same.status).toBe(200);
 
-    const otherCase = await putList(DEV_TALK, JSON.stringify({ name: "space nerd", channelIds: [] }));
+    const otherCase = await putList(
+      DEV_TALK,
+      JSON.stringify({ name: "space nerd", channelIds: [] }),
+    );
     expect(otherCase.status).toBe(200);
   });
 
@@ -1012,20 +1082,35 @@ describe("demoFetch", () => {
       DEV_TALK,
       JSON.stringify({
         name: "Dev talk",
-        channelIds: ["demo-missing", DEMO_CHANNEL_IDS.nasa, DEMO_CHANNEL_IDS.nasa, 7, null, DEMO_CHANNEL_IDS.blender],
+        channelIds: [
+          "demo-missing",
+          DEMO_CHANNEL_IDS.nasa,
+          DEMO_CHANNEL_IDS.nasa,
+          7,
+          null,
+          DEMO_CHANNEL_IDS.blender,
+        ],
       }),
     );
     expect(resp.status).toBe(200);
 
-    const body = (await resp.json()) as { list: { channelIds: string[]; channels: { channelId: string }[] } };
+    const body = (await resp.json()) as {
+      list: { channelIds: string[]; channels: { channelId: string }[] };
+    };
     expect(body.list.channelIds).toEqual([DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.nasa]);
-    expect(body.list.channels.map((c) => c.channelId)).toEqual([DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.nasa]);
+    expect(body.list.channels.map((c) => c.channelId)).toEqual([
+      DEMO_CHANNEL_IDS.blender,
+      DEMO_CHANNEL_IDS.nasa,
+    ]);
   });
 
   it("shows a saved list in the index, detail, and list feed", async () => {
     await putList(
       DEV_TALK,
-      JSON.stringify({ name: "Renamed talk", channelIds: [DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.fireship] }),
+      JSON.stringify({
+        name: "Renamed talk",
+        channelIds: [DEMO_CHANNEL_IDS.blender, DEMO_CHANNEL_IDS.fireship],
+      }),
     );
 
     const index = (await (await demoFetch(listsPath, { method: "GET" })).json()) as {
@@ -1060,7 +1145,10 @@ describe("demoFetch", () => {
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     try {
-      const { list } = await saveList(DEV_TALK, { name: "Api talk", channelIds: [DEMO_CHANNEL_IDS.nasa] });
+      const { list } = await saveList(DEV_TALK, {
+        name: "Api talk",
+        channelIds: [DEMO_CHANNEL_IDS.nasa],
+      });
       expect(list).toMatchObject({ name: "Api talk", channelIds: [DEMO_CHANNEL_IDS.nasa] });
 
       const { lists } = await getLists();
@@ -1113,7 +1201,9 @@ describe("demoFetch list summary route", () => {
     expect(resp.status).toBe(200);
     expect(resp.headers.get("Content-Type")).toBe("application/json");
     const body = (await resp.json()) as { lists: SummaryCard[] };
-    const expected = createDemoStore(NOW).getListsSummary(new Map()).map((l) => l.id);
+    const expected = createDemoStore(NOW)
+      .getListsSummary(new Map())
+      .map((l) => l.id);
     expect(body.lists.map((l) => l.id)).toEqual(expected);
     expect(expected).toHaveLength(Math.min(6, DEMO_LISTS.length));
   });

@@ -148,17 +148,12 @@ export default function ListsSettingsPage() {
       {error && <ErrorText>{error}</ErrorText>}
       {deleteError && <ErrorText>{deleteError}</ErrorText>}
 
-      {!loading && !error && lists.length === 0 && (
-        <p>You don&apos;t have any lists yet.</p>
-      )}
+      {!loading && !error && lists.length === 0 && <p>You don&apos;t have any lists yet.</p>}
 
       {!loading && !error && lists.length > 0 && (
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {lists.map((list) => (
-            <Row
-              key={list.id}
-              style={{ justifyContent: "space-between", padding: "0.75rem 0" }}
-            >
+            <Row key={list.id} style={{ justifyContent: "space-between", padding: "0.75rem 0" }}>
               <div>
                 <Link to={`/settings/lists/${list.id}`} style={{ fontWeight: 500 }}>
                   {list.name}

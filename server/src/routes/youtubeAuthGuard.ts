@@ -10,19 +10,15 @@ function isInvalidGrantError(err: unknown): boolean {
 }
 
 // TS type for async Express route handler
-type AuthedHandler = (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => Promise<unknown>;
-
+type AuthedHandler = (req: Request, res: Response, next: NextFunction) => Promise<unknown>;
 
 // middleware wrapper for youtube route handlers
 // converts Google invalid_grant into a clean 401 re-auth response
-// and handles local session/token cleanup 
+// and handles local session/token cleanup
 export function withYoutubeReauthHandling(handler: AuthedHandler): AuthedHandler {
   return async (req, res, next) => {
-    try { // try running the handler normally
+    try {
+      // try running the handler normally
       await handler(req, res, next);
     } catch (err) {
       // if error, and not invalid_grant then handle the err as usual

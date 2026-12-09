@@ -1,9 +1,6 @@
 import { pool } from "../db/pool.js";
 import { recordQuotaUsage, type QuotaCallContext } from "./quota.js";
-import type {
-  YoutubeVideo,
-  YoutubeVideosListResponse,
-} from "./apiTypes.js";
+import type { YoutubeVideo, YoutubeVideosListResponse } from "./apiTypes.js";
 
 const RSS_FETCH_TIMEOUT_MS = 5000;
 const RSS_CONCURRENCY = 5;
@@ -114,9 +111,7 @@ function toVideoRow(item: YoutubeVideo): VideoRow | null {
     title,
     publishedAt,
     thumbUrl:
-      item.snippet?.thumbnails?.medium?.url ??
-      item.snippet?.thumbnails?.default?.url ??
-      null,
+      item.snippet?.thumbnails?.medium?.url ?? item.snippet?.thumbnails?.default?.url ?? null,
     liveBroadcastContent:
       item.snippet?.liveBroadcastContent === "live" ||
       item.snippet?.liveBroadcastContent === "upcoming"
@@ -234,7 +229,9 @@ export async function classifyVideos(args: {
       quotaContext: args.quotaContext,
     });
     if (items === null) {
-      console.error(`videos.list response had no items array, skipped batch of ${batchIds.length} ids`);
+      console.error(
+        `videos.list response had no items array, skipped batch of ${batchIds.length} ids`,
+      );
       continue;
     }
 
