@@ -24,6 +24,8 @@ pnpm --filter server test
 
 Formatting uses Prettier. Run `pnpm format` to format the repo and `pnpm format:check` to check it without writing files. Run both from the repo root.
 
+Optional: to make local `git blame` skip the Prettier reformat commit, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once in your clone. GitHub's blame view already skips it. CI runs `pnpm format:check` on pull requests and on pushes to `main`.
+
 See the "Scripts" table in the README for the full list.
 
 ## Releasing

@@ -22,6 +22,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: pnpm format:check
+
       - name: Set up placeholder client env
         run: cp client/.env.example client/.env
 
