@@ -101,6 +101,7 @@ Live at [ytcatchup.com](https://ytcatchup.com) (invite only). No invite? Try the
 | `pnpm --filter client test` | Runs client tests (vitest + React Testing Library) |
 | `pnpm --filter server lint` | Lints the server |
 | `pnpm --filter server test` | Runs server tests (vitest) |
+| `pnpm test` | Runs the client, server and release script tests one after another, stopping at the first failure |
 | `pnpm db:status:production` | Shows migration status against the production database |
 | `pnpm db:up:production` | Applies pending migrations to the production database |
 | `pnpm format` | Formats the repo with Prettier |
