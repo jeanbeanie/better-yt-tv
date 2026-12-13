@@ -8,13 +8,19 @@ export type AuthedRequest = Request & {
   isAdmin: boolean;
 };
 
+type SessionRow = {
+  user_id: string;
+  is_admin: boolean;
+}
+
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   // Middleware to check if a user is securely logged in
   // before allowing them access to a specific route
 
   try {
     // look for session id cookie sent by user's browser
-    const sid = req.cookies?.sid as string | undefined;
+    const rawSid: unknown = req.cookies?.sid;
+    const sid = typeof rawSid === "string" ? rawSid : undefined;
 
     // no session found, user isn't logged into site
     if (!sid) {
@@ -31,7 +37,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     // this is an inner join: a session whose users row no longer exists
     // now fails this lookup entirely and gets treated as invalid, rather
     // than resolving a userId with no backing user
-    const result = await pool.query(
+    const result = await pool.query<SessionRow>(
       `
       select s.user_id, u.is_admin
       from sessions s
@@ -54,9 +60,9 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     }
 
     // attach user_id from tablen and session to request object before proceeding to actual route handler
-    (req as AuthedRequest).userId = result.rows[0].user_id as string;
+    (req as AuthedRequest).userId = result.rows[0].user_id;
     (req as AuthedRequest).sessionId = sid;
-    (req as AuthedRequest).isAdmin = result.rows[0].is_admin as boolean;
+    (req as AuthedRequest).isAdmin = result.rows[0].is_admin;
     return next();
   } catch (err) {
     return next(err);
