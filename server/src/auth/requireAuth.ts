@@ -11,7 +11,7 @@ export type AuthedRequest = Request & {
 type SessionRow = {
   user_id: string;
   is_admin: boolean;
-}
+};
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   // Middleware to check if a user is securely logged in
