@@ -3,6 +3,7 @@ import { getLoginUrl, hasInviteCode, type User } from "../lib/api";
 import ErrorText from "../components/ErrorText";
 import Spinner from "../components/Spinner";
 import ListsGrid from "../components/ListsGrid";
+import InfoBanner from "../components/InfoBanner";
 import PlayIcon from "../components/PlayIcon";
 import { GITHUB_URL, LINKEDIN_URL } from "../lib/contactLinks";
 
@@ -10,6 +11,7 @@ type homePageProps = {
   user: User | null;
   error: string | null;
   loading: boolean;
+  youtubeScopeMissing: boolean;
 };
 
 const buttonRowStyle = {
@@ -34,7 +36,7 @@ function TryDemoButton() {
 }
 
 export default function HomePage(props: homePageProps) {
-  const { user, error, loading } = props;
+  const { user, error, loading, youtubeScopeMissing } = props;
   const canLogin = hasInviteCode();
   const showLists = !loading && Boolean(user);
 
@@ -57,6 +59,16 @@ export default function HomePage(props: homePageProps) {
         {loading && <Spinner label="Loading user..." />}
 
         {error && <ErrorText>{error}</ErrorText>}
+
+        {youtubeScopeMissing && (
+          // div carries the alert role, InfoBanner is shared and has none
+          <div role="alert" style={{ maxWidth: "34rem", margin: "1.5rem auto 0" }}>
+            <InfoBanner>
+              YouTube access is needed to sign in. Log in again and tick the box that lets this app
+              view your YouTube account.
+            </InfoBanner>
+          </div>
+        )}
 
         {!loading && !user && canLogin && (
           <div style={{ marginTop: "2rem" }}>

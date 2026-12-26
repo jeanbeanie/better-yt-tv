@@ -21,7 +21,7 @@ beforeEach(() => {
 function renderHomePage(props: Partial<Parameters<typeof HomePage>[0]> = {}) {
   return render(
     <MemoryRouter>
-      <HomePage user={null} error={null} loading={false} {...props} />
+      <HomePage user={null} error={null} loading={false} youtubeScopeMissing={false} {...props} />
     </MemoryRouter>,
   );
 }
@@ -80,6 +80,26 @@ describe("HomePage", () => {
     renderHomePage({ error: "Something went wrong" });
 
     expect(screen.getByText("Something went wrong")).toBeInTheDocument();
+  });
+
+  it("announces the YouTube access banner and keeps Login available to retry", () => {
+    vi.mocked(hasInviteCode).mockReturnValue(true);
+
+    renderHomePage({ youtubeScopeMissing: true });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "YouTube access is needed to sign in. Log in again and tick the box that lets this app view your YouTube account.",
+    );
+    expect(screen.getByRole("link", { name: "Login" })).toBeInTheDocument();
+  });
+
+  it("shows no banner when the YouTube scope wasn't reported missing", () => {
+    vi.mocked(hasInviteCode).mockReturnValue(true);
+
+    renderHomePage();
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText(/YouTube access is needed/i)).not.toBeInTheDocument();
   });
 
   it("shows Try the demo with the Login button when a code is available", () => {
@@ -174,6 +194,14 @@ describe("HomePage", () => {
     vi.mocked(hasInviteCode).mockReturnValue(false);
 
     const { container } = renderHomePage();
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("has no accessibility violations with the YouTube access banner showing", async () => {
+    vi.mocked(hasInviteCode).mockReturnValue(true);
+
+    const { container } = renderHomePage({ youtubeScopeMissing: true });
 
     expect(await axe(container)).toHaveNoViolations();
   });

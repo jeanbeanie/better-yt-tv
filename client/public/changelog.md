@@ -1,3 +1,7 @@
+## 2026-12-26
+
+- Fixed signing in without the YouTube permission: login now stops and shows a message on the home page, instead of signing you in and failing later when you sync subscriptions
+
 ## 2026-11-24
 
 - Added a credit line with the app version to the footer

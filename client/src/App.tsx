@@ -32,11 +32,23 @@ function getInitialTheme(): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+const AUTH_ERROR_PARAM = "authError";
+
+// the oauth callback redirects here with this flag when the user left the
+// youtube box unticked, read in a state initializer so the later strip
+// effect can't race it
+function readYoutubeScopeMissing(): boolean {
+  return (
+    new URLSearchParams(window.location.search).get(AUTH_ERROR_PARAM) === "youtube_scope_missing"
+  );
+}
+
 function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">(getInitialTheme);
+  const [youtubeScopeMissing] = useState(readYoutubeScopeMissing);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -83,6 +95,17 @@ function App() {
     if (invite) saveInviteCode(invite);
   }, []);
 
+  // strip the flag so a refresh doesn't bring the banner back, other params stay
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has(AUTH_ERROR_PARAM)) return;
+    params.delete(AUTH_ERROR_PARAM);
+    const query = params.toString();
+    const url = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+    // keep history.state, the router stores its position there
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
+
   return (
     <div className="layout">
       <header style={{ marginBottom: "2rem" }}>
@@ -109,7 +132,17 @@ function App() {
 
       <Routes>
         {/* TOP LEVEL ROUTES */}
-        <Route path="/" element={<HomePage user={user} loading={loading} error={error} />} />
+        <Route
+          path="/"
+          element={
+            <HomePage
+              user={user}
+              loading={loading}
+              error={error}
+              youtubeScopeMissing={youtubeScopeMissing}
+            />
+          }
+        />
         <Route path="/all" element={<AllPage />} />
         <Route path="/live" element={<LivePage />} />
         <Route path="/lists" element={<ListsPage />} />
