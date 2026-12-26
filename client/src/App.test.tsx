@@ -80,6 +80,42 @@ describe("invite code from the URL", () => {
   });
 });
 
+describe("authError flag from the URL", () => {
+  beforeEach(() => {
+    vi.mocked(getWhoAmI).mockReset();
+    vi.mocked(getWhoAmI).mockResolvedValue({ user: null });
+    vi.mocked(saveInviteCode).mockClear();
+    window.history.pushState({}, "", "/");
+    window.localStorage.setItem("betterYtTv.theme", "light");
+  });
+
+  it("shows the YouTube access banner and strips only the flag from the address bar", async () => {
+    window.history.pushState({}, "", "/?invite=code-1&authError=youtube_scope_missing");
+
+    renderApp();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/YouTube access is needed/i);
+    expect(window.location.search).toBe("?invite=code-1");
+    expect(saveInviteCode).toHaveBeenCalledWith("code-1");
+  });
+
+  it("shows no banner for an unknown authError value", async () => {
+    window.history.pushState({}, "", "/?authError=something_else");
+
+    renderApp();
+
+    await screen.findByRole("link", { name: "Home" });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows no banner without the flag", async () => {
+    renderApp();
+
+    await screen.findByRole("link", { name: "Home" });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
 describe("nav Login link", () => {
   beforeEach(() => {
     vi.mocked(getWhoAmI).mockReset();

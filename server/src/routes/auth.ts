@@ -15,6 +15,8 @@ import { pool } from "../db/pool.js";
 import { validateInviteCode, consumeInviteCode } from "../invites/invites.js";
 import crypto from "node:crypto";
 
+const YOUTUBE_READONLY_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
+
 export const authRouter = express.Router();
 
 // GET /api/auth/login
@@ -53,7 +55,7 @@ authRouter.get("/login", async (req: Request, res: Response) => {
     state,
     scope: [
       // Read-only YouTube scopes (good for subscriptions + video metadata)
-      "https://www.googleapis.com/auth/youtube.readonly",
+      YOUTUBE_READONLY_SCOPE,
       // Useful to reliably get identity info
       "openid",
       "email",
@@ -121,6 +123,15 @@ authRouter.get("/callback", authRateLimit, async (req: Request, res: Response, n
 
     if (!tokens.id_token) {
       return res.status(400).json({ error: "Missing id_token from Google" });
+    }
+
+    // the consent screen lets the user untick the youtube box and google still
+    // returns tokens, so check the scope before anything gets written
+    const grantedScopes = tokens.scope?.split(" ") ?? [];
+    if (!grantedScopes.includes(YOUTUBE_READONLY_SCOPE)) {
+      const homeUrl = new URL("/", env.CLIENT_ORIGIN);
+      homeUrl.searchParams.set("authError", "youtube_scope_missing");
+      return res.redirect(homeUrl.toString());
     }
 
     const googleUser = await getGoogleUserFromIdToken(tokens.id_token);
