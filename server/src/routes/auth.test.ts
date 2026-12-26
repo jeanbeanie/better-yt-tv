@@ -11,6 +11,7 @@ import {
   mockQueryResult,
 } from "../testUtils/pgMocks.js";
 import type { AuthedRequest } from "../auth/requireAuth.js";
+import { env } from "../config/env.js";
 
 vi.mock("../db/pool.js", () => ({
   pool: createMockPool(),
@@ -52,6 +53,8 @@ const { exchangeCodeForTokens, getGoogleUserFromIdToken, revokeGoogleToken } =
   await import("../auth/google.js");
 const { encryptRefreshToken, decryptRefreshToken } = await import("../auth/crypto.js");
 const { authRouter } = await import("./auth.js");
+
+const GRANTED_SCOPE = "openid email https://www.googleapis.com/auth/youtube.readonly";
 
 function buildApp() {
   const app = express();
@@ -294,7 +297,7 @@ describe("GET /api/auth/callback", () => {
       access_token: "fake-access-token",
       refresh_token: "fake-refresh-token",
       expires_in: 3600,
-      scope: "openid email",
+      scope: GRANTED_SCOPE,
     });
     vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({
       sub: "google-sub-1",
@@ -326,7 +329,7 @@ describe("GET /api/auth/callback", () => {
       .mocked(pool.query)
       .mock.calls.find(([sql]) => String(sql).includes("insert into oauth_tokens"));
     expect(String(oauthTokenCall?.[0])).not.toContain("access_token");
-    expect(oauthTokenCall?.[1]).toEqual(["user-1", expect.any(String), "openid email"]);
+    expect(oauthTokenCall?.[1]).toEqual(["user-1", expect.any(String), GRANTED_SCOPE]);
     expect(
       poolCalls.some((sql) => sql.includes("update sessions") && sql.includes("user_id")),
     ).toBe(true);
@@ -346,7 +349,7 @@ describe("GET /api/auth/callback", () => {
       access_token: "fake-access-token",
       refresh_token: "fake-refresh-token",
       expires_in: 3600,
-      scope: "openid email",
+      scope: GRANTED_SCOPE,
     });
     vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({
       sub: "google-sub-1",
@@ -370,7 +373,10 @@ describe("GET /api/auth/callback", () => {
 
   it("403s a new signup with no invite cookie, never touching the database", async () => {
     mockCallbackQueries({ existingUser: false });
-    vi.mocked(exchangeCodeForTokens).mockResolvedValue({ id_token: "fake.id.token" });
+    vi.mocked(exchangeCodeForTokens).mockResolvedValue({
+      id_token: "fake.id.token",
+      scope: GRANTED_SCOPE,
+    });
     vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({ sub: "google-sub-1" });
 
     const res = await request(buildApp())
@@ -387,7 +393,10 @@ describe("GET /api/auth/callback", () => {
   it("rolls back and 403s a new signup whose invite was already claimed by someone else", async () => {
     mockCallbackQueries({ existingUser: false });
     const client = mockNewUserTransaction({ userId: "user-1", inviteSucceeds: false });
-    vi.mocked(exchangeCodeForTokens).mockResolvedValue({ id_token: "fake.id.token" });
+    vi.mocked(exchangeCodeForTokens).mockResolvedValue({
+      id_token: "fake.id.token",
+      scope: GRANTED_SCOPE,
+    });
     vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({ sub: "google-sub-1" });
 
     const res = await request(buildApp())
@@ -413,6 +422,7 @@ describe("GET /api/auth/callback", () => {
     vi.mocked(exchangeCodeForTokens).mockResolvedValue({
       id_token: "fake.id.token",
       access_token: "fake-access-token",
+      scope: GRANTED_SCOPE,
       // no refresh_token, Google omits it unless prompt=consent was granted fresh
     });
     vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({ sub: "google-sub-1" });
@@ -428,6 +438,39 @@ describe("GET /api/auth/callback", () => {
     const calls = vi.mocked(pool.query).mock.calls.map(([sql]) => String(sql));
     expect(calls.some((sql) => sql.includes("insert into oauth_tokens"))).toBe(false);
     expect(calls.some((sql) => sql.includes("insert into sessions"))).toBe(true);
+  });
+
+  it.each([
+    ["only the identity scopes were granted", "openid email profile"],
+    ["google returns no scope at all", undefined],
+  ])("redirects home and writes nothing when %s", async (_label, scope) => {
+    mockCallbackQueries({ existingUser: false });
+    const client = mockNewUserTransaction();
+    vi.mocked(exchangeCodeForTokens).mockResolvedValue({
+      id_token: "fake.id.token",
+      access_token: "fake-access-token",
+      refresh_token: "fake-refresh-token",
+      scope,
+    });
+    vi.mocked(getGoogleUserFromIdToken).mockResolvedValue({ sub: "google-sub-1" });
+
+    const res = await request(buildApp())
+      .get("/api/auth/callback")
+      .query({ code: "abc", state: "matching-state" })
+      .set("Cookie", ["oauth_state=matching-state", "invite_code=code-1"]);
+
+    expect(res.status).toBe(302);
+    const location = new URL(res.headers.location);
+    expect(location.origin).toBe(new URL(env.CLIENT_ORIGIN).origin);
+    expect(location.pathname).toBe("/");
+    expect(location.searchParams.get("authError")).toBe("youtube_scope_missing");
+
+    // invite must stay unused so the retry works with the same code
+    expect(pool.connect).not.toHaveBeenCalled();
+    expect(client.query).not.toHaveBeenCalled();
+    expect(getGoogleUserFromIdToken).not.toHaveBeenCalled();
+    expect(vi.mocked(pool.query)).not.toHaveBeenCalled();
+    expect(getSetCookie(res, "sid")).toBeNull();
   });
 
   it("400s when Google's response is missing an id_token", async () => {
