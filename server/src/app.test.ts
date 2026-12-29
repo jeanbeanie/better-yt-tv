@@ -39,6 +39,16 @@ describe("createApp static serving and spa fallback", () => {
     expect(res.body).toEqual({ error: "Not found" });
   });
 
+  // mounted before the api 404, so a signed out request reaches requireAuth
+  it("routes the list suggestions api to its router, not the api 404", async () => {
+    const app = createApp(tmpDir);
+
+    const res = await request(app).get("/api/list-suggestions");
+
+    expect(res.status).toBe(401);
+    expect(res.body.code).toBe("AUTH_REQUIRED");
+  });
+
   it("serves a hashed asset with a long immutable cache header", async () => {
     const app = createApp(tmpDir);
 
