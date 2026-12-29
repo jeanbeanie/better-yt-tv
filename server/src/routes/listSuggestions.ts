@@ -2,6 +2,7 @@ import express from "express";
 import { DatabaseError } from "pg";
 import { aiSuggestionsEnabled } from "../ai/openaiResponses.js";
 import { requireAuth, type AuthedRequest } from "../auth/requireAuth.js";
+import { env } from "../config/env.js";
 import { pool } from "../db/pool.js";
 import { isValidUuid } from "../lib/uuid.js";
 import { loadSuggestionRows } from "../suggestions/context.js";
@@ -42,6 +43,22 @@ const STALE = {
   code: "SUGGESTION_STALE",
   message: "This suggestion no longer applies.",
 };
+
+// a browser always sends Origin on a cross site POST, so a mismatch means another
+// site is driving the signed in user. no Origin at all is not a browser, like curl
+listSuggestionsRouter.use((req, res, next) => {
+  const isSafeMethod = req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS";
+  const origin = req.get("origin");
+
+  if (!isSafeMethod && origin !== undefined && origin !== new URL(env.CLIENT_ORIGIN).origin) {
+    return res.status(403).json({
+      code: "FORBIDDEN_ORIGIN",
+      message: "This request did not come from the app.",
+    });
+  }
+
+  next();
+});
 
 // GET /api/list-suggestions
 // the saved suggestions that still apply, plus what the client needs to
@@ -127,6 +144,10 @@ listSuggestionsRouter.post("/:id/accept", requireAuth, async (req, res, next) =>
     return res.status(404).json({ error: "Suggestion not found" });
   }
 
+  // read before a connection is taken, holding one while asking the pool for more
+  // can starve it when accepts overlap
+  const ctx = await loadResolveContext(userId);
+
   const client = await pool.connect();
 
   try {
@@ -164,7 +185,7 @@ listSuggestionsRouter.post("/:id/accept", requireAuth, async (req, res, next) =>
         targetListId: row.target_list_id ?? null,
         channelIds: row.channel_ids ?? [],
       },
-      await loadResolveContext(userId),
+      ctx,
     );
 
     // hidden by the rules today, nothing changes and the claim is undone
@@ -211,8 +232,9 @@ listSuggestionsRouter.post("/:id/accept", requireAuth, async (req, res, next) =>
     });
   } catch (err) {
     await client.query("ROLLBACK");
-    // a list with this name appeared after the rules ran
-    if (err instanceof DatabaseError && err.code === "23505") {
+    // 23505: a list with this name appeared after the rules ran
+    // 23503: the target list was deleted after the rules ran
+    if (err instanceof DatabaseError && (err.code === "23505" || err.code === "23503")) {
       return res.status(409).json(STALE);
     }
     return next(err);

@@ -17,6 +17,7 @@ const { mockEnv } = vi.hoisted(() => ({
   mockEnv: {
     OPENAI_API_KEY: "test-key" as string | undefined,
     OPENAI_MODEL: "model-under-test",
+    CLIENT_ORIGIN: "https://app.example.test",
   },
 }));
 
@@ -93,6 +94,7 @@ beforeEach(() => {
 
   mockAuthPasses = true;
   mockEnv.OPENAI_API_KEY = "test-key";
+  mockEnv.CLIENT_ORIGIN = "https://app.example.test";
 
   vi.mocked(context.loadSubscribedChannels).mockResolvedValue(CHANNELS);
   vi.mocked(context.loadUserLists).mockResolvedValue([
@@ -489,5 +491,69 @@ describe("POST /api/list-suggestions/:id/accept", () => {
     expect(client.statements()).toContain("ROLLBACK");
     expect(client.statements()).not.toContain("COMMIT");
     expect(client.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("is stale when the target list is deleted between the check and the insert", async () => {
+    const missingList = new DatabaseError("foreign key violation", 1, "error");
+    missingList.code = "23503";
+    const client = mockAcceptClient({
+      claim: EXTEND_CLAIM,
+      failOn: { text: "insert into list_channels", error: missingList },
+    });
+
+    const res = await accept();
+
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("SUGGESTION_STALE");
+    expect(client.statements()).toContain("ROLLBACK");
+    expect(client.statements()).not.toContain("COMMIT");
+  });
+
+  // a handler that holds a connection and then asks the pool for more starves the
+  // pool when accepts overlap, so everything read through the pool comes first
+  it("reads the lists and channels before it takes a connection", async () => {
+    mockAcceptClient({ claim: NEW_CLAIM });
+
+    await accept();
+
+    const connectedAt = vi.mocked(pool.connect).mock.invocationCallOrder[0] ?? 0;
+    expect(vi.mocked(context.loadUserLists).mock.invocationCallOrder[0]).toBeLessThan(connectedAt);
+    expect(vi.mocked(context.loadSubscribedChannels).mock.invocationCallOrder[0]).toBeLessThan(
+      connectedAt,
+    );
+  });
+});
+
+describe("origin check", () => {
+  const FOREIGN = "https://evil.example.test";
+  const OWN = "https://app.example.test";
+
+  it.each([
+    ["/api/list-suggestions/generate"],
+    [`/api/list-suggestions/${SUGGESTION_ID}/hide`],
+    [`/api/list-suggestions/${SUGGESTION_ID}/accept`],
+  ])("rejects a POST to %s from another origin before anything runs", async (url) => {
+    const res = await request(buildApp()).post(url).set("Origin", FOREIGN);
+
+    expect(res.status).toBe(403);
+    expect(res.body.code).toBe("FORBIDDEN_ORIGIN");
+    expect(generate.generateSuggestions).not.toHaveBeenCalled();
+    expect(pool.query).not.toHaveBeenCalled();
+    expect(pool.connect).not.toHaveBeenCalled();
+  });
+
+  it("lets a POST from the app's own origin through", async () => {
+    const res = await request(buildApp()).post("/api/list-suggestions/generate").set("Origin", OWN);
+
+    expect(res.status).toBe(200);
+    expect(generate.generateSuggestions).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not hold a trailing slash in the configured origin against the app", async () => {
+    mockEnv.CLIENT_ORIGIN = `${OWN}/`;
+
+    const res = await request(buildApp()).post("/api/list-suggestions/generate").set("Origin", OWN);
+
+    expect(res.status).toBe(200);
   });
 });
