@@ -15,3 +15,11 @@ _Avoid_: Private beta, waitlist
 **Demo**:
 The login-free, fake-data copy of the app at `/demo` that anyone can try.
 _Avoid_: Sandbox, preview
+
+**List**:
+A named set of channels the user subscribes to, made and edited by the user, with its own queue of videos.
+_Avoid_: Playlist (a YouTube playlist is a different thing)
+
+**Suggestion**:
+One AI proposed change to the user's Lists, shown on the home page: either a new List with a name and channels, or channels to add to an existing List. The user accepts or hides each one. Up to three exist at a time, and regenerating replaces all of them.
+_Avoid_: Recommendation
