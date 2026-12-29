@@ -10,6 +10,10 @@ const __dirname = path.dirname(__filename);
 // server/src/config/env.ts -> repo root is ../../../
 dotenv.config({ path: path.resolve(__dirname, "../../../.env"), quiet: true });
 
+// empty string counts as unset so a blank line in .env turns optional features off
+const emptyToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
 // validate required vars
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5179),
@@ -26,6 +30,10 @@ const EnvSchema = z.object({
   YOUTUBE_LIVE_CACHE_TTL_MINUTES: z.coerce.number().int().positive().default(3),
 
   CLIENT_ORIGIN: z.string().url().default("http://localhost:5173"),
+
+  // AI list suggestions, feature is off without a key
+  OPENAI_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  OPENAI_MODEL: z.preprocess(emptyToUndefined, z.string().min(1).default("gpt-6-luna")),
 });
 
 const parsedEnv = EnvSchema.parse(process.env);
