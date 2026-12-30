@@ -9,6 +9,7 @@ import { youtubeRouter } from "./routes/youtube.js";
 import { feedRouter } from "./routes/feed.js";
 import { channelsRouter } from "./routes/channels.js";
 import { listsRouter } from "./routes/lists.js";
+import { listSuggestionsRouter } from "./routes/listSuggestions.js";
 import { adminRouter } from "./routes/admin.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -72,6 +73,12 @@ export function createApp(clientDistPath: string = defaultClientDistPath) {
   // - PUT /api/lists/:listId
   // - DELETE /api/lists/:listId
   app.use("/api/lists", listsRouter);
+
+  // - GET /api/list-suggestions
+  // - POST /api/list-suggestions/generate
+  // - POST /api/list-suggestions/:id/hide
+  // - POST /api/list-suggestions/:id/accept
+  app.use("/api/list-suggestions", listSuggestionsRouter);
 
   // - GET /api/admin/quota
   app.use("/api/admin", adminRouter);

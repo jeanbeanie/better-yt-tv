@@ -34,6 +34,37 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
+-- Name: ai_usage_log; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ai_usage_log (
+    id bigint NOT NULL,
+    user_id uuid NOT NULL,
+    action text NOT NULL,
+    status text NOT NULL,
+    model text NOT NULL,
+    input_tokens integer,
+    output_tokens integer,
+    called_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ai_usage_log_status_check CHECK ((status = ANY (ARRAY['ok'::text, 'failed'::text])))
+);
+
+
+--
+-- Name: ai_usage_log_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.ai_usage_log ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.ai_usage_log_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: app_settings; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -128,6 +159,26 @@ CREATE TABLE public.list_channels (
     list_id uuid NOT NULL,
     channel_id text NOT NULL,
     added_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: list_suggestions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.list_suggestions (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    slot smallint NOT NULL,
+    kind text NOT NULL,
+    name text,
+    target_list_id uuid,
+    channel_ids text[] NOT NULL,
+    status text DEFAULT 'pending'::text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT list_suggestions_kind_check CHECK ((kind = ANY (ARRAY['new'::text, 'extend'::text]))),
+    CONSTRAINT list_suggestions_kind_fields_check CHECK ((((kind = 'new'::text) AND (name IS NOT NULL) AND (target_list_id IS NULL)) OR ((kind = 'extend'::text) AND (target_list_id IS NOT NULL)))),
+    CONSTRAINT list_suggestions_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'hidden'::text, 'accepted'::text])))
 );
 
 
@@ -276,6 +327,14 @@ ALTER TABLE public.youtube_quota_usage ALTER COLUMN id ADD GENERATED ALWAYS AS I
 
 
 --
+-- Name: ai_usage_log ai_usage_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_usage_log
+    ADD CONSTRAINT ai_usage_log_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: app_settings app_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -345,6 +404,14 @@ ALTER TABLE ONLY public.invites
 
 ALTER TABLE ONLY public.list_channels
     ADD CONSTRAINT list_channels_pkey PRIMARY KEY (list_id, channel_id);
+
+
+--
+-- Name: list_suggestions list_suggestions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.list_suggestions
+    ADD CONSTRAINT list_suggestions_pkey PRIMARY KEY (id);
 
 
 --
@@ -444,10 +511,24 @@ ALTER TABLE ONLY public.youtube_quota_usage
 
 
 --
+-- Name: ai_usage_log_user_id_called_at_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ai_usage_log_user_id_called_at_idx ON public.ai_usage_log USING btree (user_id, called_at);
+
+
+--
 -- Name: channel_preferences_user_enabled_all_idx; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX channel_preferences_user_enabled_all_idx ON public.channel_preferences USING btree (user_id, enabled_all);
+
+
+--
+-- Name: list_suggestions_user_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX list_suggestions_user_id_idx ON public.list_suggestions USING btree (user_id);
 
 
 --
@@ -497,6 +578,14 @@ CREATE INDEX videos_cache_channel_published_idx ON public.videos_cache USING btr
 --
 
 CREATE INDEX youtube_quota_usage_usage_date_idx ON public.youtube_quota_usage USING btree (((timezone('America/Los_Angeles'::text, called_at))::date));
+
+
+--
+-- Name: ai_usage_log ai_usage_log_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_usage_log
+    ADD CONSTRAINT ai_usage_log_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --
@@ -553,6 +642,22 @@ ALTER TABLE ONLY public.invites
 
 ALTER TABLE ONLY public.list_channels
     ADD CONSTRAINT list_channels_list_id_fkey FOREIGN KEY (list_id) REFERENCES public.lists(id) ON DELETE CASCADE;
+
+
+--
+-- Name: list_suggestions list_suggestions_target_list_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.list_suggestions
+    ADD CONSTRAINT list_suggestions_target_list_id_fkey FOREIGN KEY (target_list_id) REFERENCES public.lists(id) ON DELETE CASCADE;
+
+
+--
+-- Name: list_suggestions list_suggestions_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.list_suggestions
+    ADD CONSTRAINT list_suggestions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --
@@ -627,4 +732,5 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('20260821071857'),
     ('20260823163749'),
     ('20261105000000'),
-    ('20261106000000');
+    ('20261106000000'),
+    ('20261229033906');
