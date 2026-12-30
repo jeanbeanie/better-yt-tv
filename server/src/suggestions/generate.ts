@@ -107,7 +107,8 @@ async function replaceSuggestions(userId: string, drafts: SuggestionDraft[]): Pr
   }
 }
 
-async function run(userId: string): Promise<void> {
+// the whole pipeline for one user: cap, load, prompt, model call, log, store
+async function generateSuggestions(userId: string): Promise<void> {
   if ((await countRecentGenerations(userId)) >= AI_SUGGESTIONS_DAILY_LIMIT) {
     throw new GenerationError("DAILY_LIMIT");
   }
@@ -169,7 +170,8 @@ async function run(userId: string): Promise<void> {
   await replaceSuggestions(userId, toStore);
 }
 
-export async function generateSuggestions(userId: string): Promise<void> {
+// the entry point, refuses when the feature is off or this user already has one running
+export async function requestGeneration(userId: string): Promise<void> {
   if (!aiSuggestionsEnabled()) throw new GenerationError("AI_DISABLED");
 
   // checked and set with no await in between, so two requests cannot both get in
@@ -177,7 +179,7 @@ export async function generateSuggestions(userId: string): Promise<void> {
   inFlight.add(userId);
 
   try {
-    await run(userId);
+    await generateSuggestions(userId);
   } finally {
     inFlight.delete(userId);
   }

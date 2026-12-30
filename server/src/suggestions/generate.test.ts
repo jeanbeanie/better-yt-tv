@@ -31,7 +31,7 @@ vi.mock("../ai/openaiResponses.js", async (importOriginal) => ({
 const { pool } = await import("../db/pool.js");
 const context = await import("./context.js");
 const { callOpenAiJson, OpenAiError } = await import("../ai/openaiResponses.js");
-const { AI_SUGGESTIONS_DAILY_LIMIT, GenerationError, generateSuggestions } =
+const { AI_SUGGESTIONS_DAILY_LIMIT, GenerationError, requestGeneration } =
   await import("./generate.js");
 const { NEW_MIN_CHANNELS } = await import("./resolve.js");
 
@@ -127,11 +127,11 @@ async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
   }
 }
 
-describe("generateSuggestions guards", () => {
+describe("requestGeneration guards", () => {
   it("does nothing at all without an api key", async () => {
     mockEnv.OPENAI_API_KEY = undefined;
 
-    expect(await codeOf(generateSuggestions(USER))).toBe("AI_DISABLED");
+    expect(await codeOf(requestGeneration(USER))).toBe("AI_DISABLED");
 
     expect(pool.query).not.toHaveBeenCalled();
     expect(pool.connect).not.toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe("generateSuggestions guards", () => {
   ])("%s the daily cap decides before any model call", async (_label, count, expected) => {
     usageCount = count;
 
-    expect(await codeOf(generateSuggestions(USER))).toBe(expected);
+    expect(await codeOf(requestGeneration(USER))).toBe(expected);
 
     expect(callOpenAiJson).toHaveBeenCalledTimes(expected ? 0 : 1);
     if (expected) {
@@ -155,7 +155,7 @@ describe("generateSuggestions guards", () => {
   });
 
   it("counts this user's recent attempts of any status", async () => {
-    await generateSuggestions(USER);
+    await requestGeneration(USER);
 
     const countCall = mockedQuery(vi.mocked(pool.query)).mock.calls[0];
     expect(countCall?.[1]?.[0]).toBe(USER);
@@ -170,7 +170,7 @@ describe("generateSuggestions guards", () => {
     vi.mocked(context.loadSubscribedChannels).mockResolvedValue(CHANNELS.slice(0, count));
     modelReturns([{ kind: "new", listRef: null, name: "Few", channelRefs: [1, 2, 3] }]);
 
-    expect(await codeOf(generateSuggestions(USER))).toBe(expected);
+    expect(await codeOf(requestGeneration(USER))).toBe(expected);
 
     if (expected) {
       expect(callOpenAiJson).not.toHaveBeenCalled();
@@ -195,14 +195,14 @@ function holdModelCall(): () => void {
     });
 }
 
-describe("generateSuggestions in flight guard", () => {
+describe("requestGeneration in flight guard", () => {
   it("answers a second request at once, with no model call and no log row", async () => {
     const finish = holdModelCall();
 
-    const first = generateSuggestions(USER);
+    const first = requestGeneration(USER);
     await vi.waitFor(() => expect(callOpenAiJson).toHaveBeenCalledTimes(1));
 
-    expect(await codeOf(generateSuggestions(USER))).toBe("GENERATION_IN_PROGRESS");
+    expect(await codeOf(requestGeneration(USER))).toBe("GENERATION_IN_PROGRESS");
     expect(callOpenAiJson).toHaveBeenCalledTimes(1);
     expect(usageRows()).toHaveLength(0);
 
@@ -214,29 +214,29 @@ describe("generateSuggestions in flight guard", () => {
   it("does not block a different user", async () => {
     const finish = holdModelCall();
 
-    const first = generateSuggestions("user-a");
+    const first = requestGeneration("user-a");
     await vi.waitFor(() => expect(callOpenAiJson).toHaveBeenCalledTimes(1));
 
     // user b gets the normal mock and finishes while user a is still waiting
-    expect(await codeOf(generateSuggestions("user-b"))).toBeUndefined();
+    expect(await codeOf(requestGeneration("user-b"))).toBeUndefined();
 
     finish();
     await first;
   });
 
   it("lets the same user go again after a success and after a failure", async () => {
-    await generateSuggestions(USER);
+    await requestGeneration(USER);
 
     vi.mocked(callOpenAiJson).mockRejectedValueOnce(new OpenAiError("down", "http"));
-    expect(await codeOf(generateSuggestions(USER))).toBe("GENERATION_FAILED");
+    expect(await codeOf(requestGeneration(USER))).toBe("GENERATION_FAILED");
 
-    expect(await codeOf(generateSuggestions(USER))).toBeUndefined();
+    expect(await codeOf(requestGeneration(USER))).toBeUndefined();
   });
 });
 
-describe("generateSuggestions prompt", () => {
+describe("requestGeneration prompt", () => {
   it("sends numbers only, never a channel id or list id", async () => {
-    await generateSuggestions(USER);
+    await requestGeneration(USER);
 
     const args = vi.mocked(callOpenAiJson).mock.calls[0]![0];
     for (const id of [...CHANNELS.map((c) => c.channelId), LIST_ID]) {
@@ -257,15 +257,15 @@ describe("generateSuggestions prompt", () => {
       },
     ]);
 
-    await generateSuggestions(USER);
+    await requestGeneration(USER);
 
     expect(vi.mocked(callOpenAiJson).mock.calls[0]![0].user).toContain("new|Old Idea|1,2");
   });
 });
 
-describe("generateSuggestions on success", () => {
+describe("requestGeneration on success", () => {
   it("replaces the saved batch after the model call, slots in order, in one transaction", async () => {
-    await generateSuggestions(USER);
+    await requestGeneration(USER);
 
     expect(events.filter((e) => e !== "log")).toEqual([
       "openai",
@@ -304,7 +304,7 @@ describe("generateSuggestions on success", () => {
   });
 
   it("writes one ok log row with the model and token counts, before the replace", async () => {
-    await generateSuggestions(USER);
+    await requestGeneration(USER);
 
     expect(usageRows()).toEqual([[USER, "suggest_lists", "ok", "model-under-test", 1200, 340]]);
     expect(events.indexOf("log")).toBeLessThan(events.indexOf("BEGIN"));
@@ -317,7 +317,7 @@ describe("generateSuggestions on success", () => {
       NEW_CARS,
     ]);
 
-    await generateSuggestions(USER);
+    await requestGeneration(USER);
 
     const inserts = clientCalls.filter((c) => c.sql.includes("insert into list_suggestions"));
     expect(inserts.map((c) => [c.params[1], c.params[3]])).toEqual([
@@ -328,7 +328,7 @@ describe("generateSuggestions on success", () => {
   });
 });
 
-describe("generateSuggestions failures leave the old batch alone", () => {
+describe("requestGeneration failures leave the old batch alone", () => {
   function expectUntouched() {
     expect(pool.connect).not.toHaveBeenCalled();
     expect(events).not.toContain("delete");
@@ -339,7 +339,7 @@ describe("generateSuggestions failures leave the old batch alone", () => {
     async (reason) => {
       vi.mocked(callOpenAiJson).mockRejectedValue(new OpenAiError("nope", reason));
 
-      expect(await codeOf(generateSuggestions(USER))).toBe("GENERATION_FAILED");
+      expect(await codeOf(requestGeneration(USER))).toBe("GENERATION_FAILED");
 
       expect(usageRows()).toEqual([
         [USER, "suggest_lists", "failed", "model-under-test", null, null],
@@ -355,7 +355,7 @@ describe("generateSuggestions failures leave the old batch alone", () => {
       outputTokens: 12,
     });
 
-    expect(await codeOf(generateSuggestions(USER))).toBe("GENERATION_FAILED");
+    expect(await codeOf(requestGeneration(USER))).toBe("GENERATION_FAILED");
 
     expect(usageRows()).toEqual([[USER, "suggest_lists", "failed", "model-under-test", 900, 12]]);
     expectUntouched();
@@ -369,7 +369,7 @@ describe("generateSuggestions failures leave the old batch alone", () => {
       { kind: "new", listRef: null, name: "COOKING", channelRefs: [1, 2, 3] },
     ]);
 
-    expect(await codeOf(generateSuggestions(USER))).toBe("GENERATION_FAILED");
+    expect(await codeOf(requestGeneration(USER))).toBe("GENERATION_FAILED");
 
     expect(usageRows()).toEqual([[USER, "suggest_lists", "failed", "model-under-test", 1200, 340]]);
     expectUntouched();
@@ -378,17 +378,17 @@ describe("generateSuggestions failures leave the old batch alone", () => {
   it("a logging error never hides the real outcome", async () => {
     usageInsertFails = true;
 
-    expect(await codeOf(generateSuggestions(USER))).toBeUndefined();
+    expect(await codeOf(requestGeneration(USER))).toBeUndefined();
     expect(events).toContain("COMMIT");
 
     vi.mocked(callOpenAiJson).mockRejectedValue(new OpenAiError("nope", "http"));
-    expect(await codeOf(generateSuggestions(USER))).toBe("GENERATION_FAILED");
+    expect(await codeOf(requestGeneration(USER))).toBe("GENERATION_FAILED");
   });
 
   it("rolls back and rethrows when the replace itself fails", async () => {
     clientFailsOn = "insert into list_suggestions";
 
-    expect(await codeOf(generateSuggestions(USER))).toMatch(/^other: .*insert blew up/);
+    expect(await codeOf(requestGeneration(USER))).toMatch(/^other: .*insert blew up/);
 
     expect(events).toContain("ROLLBACK");
     expect(events).not.toContain("COMMIT");

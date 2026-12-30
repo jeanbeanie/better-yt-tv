@@ -45,7 +45,7 @@ vi.mock("../suggestions/context.js", () => ({
 
 vi.mock("../suggestions/generate.js", async (importOriginal) => ({
   ...(await importOriginal<typeof GenerateModule>()),
-  generateSuggestions: vi.fn(),
+  requestGeneration: vi.fn(),
   countRecentGenerations: vi.fn(),
 }));
 
@@ -120,7 +120,7 @@ describe("auth", () => {
       expect(res.status).toBe(401);
       expect(pool.query).not.toHaveBeenCalled();
       expect(pool.connect).not.toHaveBeenCalled();
-      expect(generate.generateSuggestions).not.toHaveBeenCalled();
+      expect(generate.requestGeneration).not.toHaveBeenCalled();
       expect(context.loadSuggestionRows).not.toHaveBeenCalled();
     },
   );
@@ -230,7 +230,7 @@ describe("POST /api/list-suggestions/generate", () => {
     const res = await request(buildApp()).post("/api/list-suggestions/generate");
 
     expect(res.status).toBe(200);
-    expect(generate.generateSuggestions).toHaveBeenCalledWith(USER);
+    expect(generate.requestGeneration).toHaveBeenCalledWith(USER);
     expect(res.body.suggestions.map((s: { id: string }) => s.id)).toEqual(["a"]);
   });
 
@@ -241,7 +241,7 @@ describe("POST /api/list-suggestions/generate", () => {
     ["NOT_ENOUGH_CHANNELS", 422],
     ["GENERATION_FAILED", 502],
   ] as const)("maps %s to %i with its code and a message", async (code, status) => {
-    vi.mocked(generate.generateSuggestions).mockRejectedValue(new generate.GenerationError(code));
+    vi.mocked(generate.requestGeneration).mockRejectedValue(new generate.GenerationError(code));
 
     const res = await request(buildApp()).post("/api/list-suggestions/generate");
 
@@ -252,7 +252,7 @@ describe("POST /api/list-suggestions/generate", () => {
   });
 
   it("passes an unexpected error on to the error handler", async () => {
-    vi.mocked(generate.generateSuggestions).mockRejectedValue(new Error("db down"));
+    vi.mocked(generate.requestGeneration).mockRejectedValue(new Error("db down"));
 
     const res = await request(buildApp()).post("/api/list-suggestions/generate");
 
@@ -537,7 +537,7 @@ describe("origin check", () => {
 
     expect(res.status).toBe(403);
     expect(res.body.code).toBe("FORBIDDEN_ORIGIN");
-    expect(generate.generateSuggestions).not.toHaveBeenCalled();
+    expect(generate.requestGeneration).not.toHaveBeenCalled();
     expect(pool.query).not.toHaveBeenCalled();
     expect(pool.connect).not.toHaveBeenCalled();
   });
@@ -546,7 +546,7 @@ describe("origin check", () => {
     const res = await request(buildApp()).post("/api/list-suggestions/generate").set("Origin", OWN);
 
     expect(res.status).toBe(200);
-    expect(generate.generateSuggestions).toHaveBeenCalledTimes(1);
+    expect(generate.requestGeneration).toHaveBeenCalledTimes(1);
   });
 
   it("does not hold a trailing slash in the configured origin against the app", async () => {

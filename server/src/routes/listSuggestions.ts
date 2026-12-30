@@ -10,7 +10,7 @@ import {
   AI_SUGGESTIONS_DAILY_LIMIT,
   GenerationError,
   countRecentGenerations,
-  generateSuggestions,
+  requestGeneration,
   type GenerationErrorCode,
 } from "../suggestions/generate.js";
 import {
@@ -94,7 +94,7 @@ listSuggestionsRouter.post("/generate", requireAuth, async (req, res, next) => {
   try {
     const userId = (req as AuthedRequest).userId;
 
-    await generateSuggestions(userId);
+    await requestGeneration(userId);
 
     return res.json({ suggestions: await listVisibleSuggestions(userId) });
   } catch (err) {
